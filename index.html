@@ -1,0 +1,1505 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ARRG La Rive</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Mise en page : une rivière relie les 4 écoles (ambiance du canevas La Rive) ; couleurs mesurées sur les logos officiels de l'ARRG. Thème clair assumé, couleurs explicites. */
+:root {
+  color-scheme: light;
+  --encre: #183C3C;          /* vert-d'eau très sombre, tiré de l'ombre du logo */
+  --gris: #3E5858;           /* texte secondaire */
+  --muet: #587070;           /* méta, légendes */
+  --ligne: rgba(24, 60, 60, .12);
+  --fond: #F4EEE3;           /* sable : fond du canevas */
+  --panneau: #EAE2D3;
+  --blanc: #FFFFFF;
+  --jaune: #F8C030;          /* bande jaune du logo */
+  --rouge: #C8102E;          /* rouge « Laeken », foncé pour le texte blanc */
+  --rouge-logo: #E82038;
+  --teal: #50A0A0;  --teal-fonce: #2F6E6E;  --teal-doux: #D3EAE7;
+  --corail: #E86868; --corail-fonce: #B23A3A; --corail-doux: #FBE2E0;
+  --bleu: #5870A0;  --bleu-fonce: #44598A;  --bleu-doux: #E1E7F3;
+  --marine: #282870; --marine-doux: #E4E4F2;  --cefa-rouge: #B03838;
+  --acc: var(--teal-fonce); --acc-vif: var(--teal); --acc-doux: var(--teal-doux);
+  --f-titre: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif;
+  --f-texte: 'Figtree', 'Helvetica Neue', Arial, sans-serif;
+  --rayon: 24px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+body[data-ecole="clem"] { --acc: var(--corail-fonce); --acc-vif: var(--corail); --acc-doux: var(--corail-doux); }
+body[data-ecole="prg"]  { --acc: var(--bleu-fonce);   --acc-vif: var(--bleu);   --acc-doux: var(--bleu-doux); }
+body[data-ecole="cefa"] { --acc: var(--marine);       --acc-vif: var(--marine); --acc-doux: var(--marine-doux); }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.section, h1, h2 { scroll-margin-top: 96px; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--fond); color: var(--encre);
+  font-family: var(--f-texte); font-size: 17px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--blanc); }
+a { color: var(--acc); text-underline-offset: 3px; }
+a:hover { color: var(--encre); }
+:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+p { margin: 0; }
+button { font: inherit; }
+.enveloppe { width: 100%; max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* En-tête */
+.entete { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--fond); border-bottom: 1px solid var(--ligne); }
+.entete .enveloppe { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; }
+.marque { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--encre); min-width: 0; }
+.marque img { height: 48px; width: auto; flex-shrink: 0; }
+.marque span { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+.marque strong { font-family: var(--f-titre); font-weight: 800; font-size: 20px; letter-spacing: -.01em; }
+.marque small { font-size: 14px; color: var(--gris); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.outils { display: flex; gap: 8px; flex-shrink: 0; }
+.rond { width: 46px; height: 46px; border-radius: 999px; border: 2px solid var(--encre); background: transparent; color: var(--encre); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease), transform 150ms var(--ease); }
+.rond:hover { background: var(--encre); color: var(--fond); }
+.rond:active { transform: scale(.97); }
+.lang-btn { width: auto; padding: 0 16px; gap: 8px; font-weight: 700; }
+
+/* Bandeau urgent */
+.urgent { background: var(--rouge); color: #fff; }
+.urgent .enveloppe { display: flex; gap: 12px; align-items: center; padding-block: 12px; font-weight: 600; font-size: 16px; line-height: 1.4; }
+.urgent svg { flex-shrink: 0; }
+.urgent.flash { animation: flash 900ms var(--ease); }
+@keyframes flash { 0% { background: var(--jaune); color: var(--encre); } 100% { background: var(--rouge); color: #fff; } }
+
+/* Boutons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid var(--encre); background: transparent; color: var(--encre); font-weight: 700; text-decoration: none; cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease), transform 150ms var(--ease); }
+.btn:hover { background: var(--encre); color: var(--fond); }
+.btn:active { transform: scale(.98); }
+.btn-plein, .btn-acc { background: var(--encre); border-color: var(--encre); color: var(--fond); }
+.btn-acc { background: var(--acc); border-color: var(--acc); color: #fff; }
+.btn-plein:hover, .btn-acc:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
+.btn-acc:hover { background: var(--encre); border-color: var(--encre); }
+.puce { align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: var(--acc-doux); color: var(--acc); font-size: 14px; font-weight: 700; }
+
+/* Vues */
+.vue { padding-bottom: 48px; }
+.vue.entre { animation: entree 360ms var(--ease) both; }
+@keyframes entree { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.titre-xl { font-family: var(--f-titre); font-weight: 800; font-size: clamp(46px, 6.8vw, 92px); line-height: .92; letter-spacing: -.04em; }
+.titre-l { font-family: var(--f-titre); font-weight: 800; font-size: clamp(38px, 4.8vw, 60px); line-height: .96; letter-spacing: -.035em; }
+.titre-m { font-family: var(--f-titre); font-weight: 800; font-size: 26px; line-height: 1.1; letter-spacing: -.02em; }
+.titre-s { font-family: var(--f-titre); font-weight: 700; font-size: 20px; line-height: 1.15; letter-spacing: -.01em; }
+.bande { color: var(--teal-fonce); }
+.chapeau { font-size: 20px; line-height: 1.5; color: var(--gris); max-width: 36rem; }
+.section { padding-top: 40px; display: flex; flex-direction: column; gap: 16px; }
+.entre-titre { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.entre-titre a, .lien-fort { font-weight: 700; color: var(--encre); }
+.carte { background: var(--blanc); border: 0; border-radius: var(--rayon); }
+.grille { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.muet { color: var(--gris); }
+.petit { font-size: 15px; }
+.retour { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 700; color: var(--encre); text-decoration: none; }
+.retour:hover { color: var(--acc); }
+
+/* Portail */
+.portail-tete { padding-top: 40px; display: flex; flex-wrap: wrap; gap: 20px 48px; align-items: flex-end; justify-content: space-between; }
+.portail-tete h1 { max-width: 13ch; }
+.portail-tete .chapeau { max-width: 24rem; padding-bottom: 8px; }
+.rive { position: relative; margin-top: 40px; }
+.riv-h, .riv-v { position: absolute; pointer-events: none; }
+.riv-h { left: -40px; right: -40px; top: 40px; width: calc(100% + 80px); height: 460px; }
+.riv-v { left: 52px; top: 0; width: 60px; height: 100%; display: none; }
+.riv-eau { fill: none; stroke: var(--teal-doux); stroke-linecap: round; }
+.riv-fil { fill: none; stroke: var(--teal-fonce); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 14; }
+.trace { stroke-dasharray: var(--long); stroke-dashoffset: var(--long); animation: trace 1400ms var(--ease) 100ms forwards; }
+@keyframes trace { to { stroke-dashoffset: 0; } }
+.stations { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.station { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; text-decoration: none; color: var(--encre); animation: monte 480ms var(--ease) both; animation-delay: calc(400ms + var(--i) * 60ms); }
+.station:nth-child(2) { margin-top: 128px; } .station:nth-child(3) { margin-top: 28px; } .station:nth-child(4) { margin-top: 148px; }
+@keyframes monte { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.photo-rond { width: 200px; height: 200px; border-radius: 50%; overflow: hidden; border: 8px solid var(--c); background: var(--panneau); flex-shrink: 0; }
+.photo-rond img { width: 100%; height: 100%; object-fit: cover; }
+.etape { font-size: 14px; font-weight: 700; color: var(--gris); }
+.station .etape { color: var(--cf); }
+.nom-ecole { font-family: var(--f-titre); font-weight: 800; font-size: 32px; line-height: 1; letter-spacing: -.02em; }
+.entrer { margin-top: 4px; display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 999px; background: var(--cf); color: #fff; font-weight: 700; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.station:hover .entrer { background: var(--encre); color: var(--fond); }
+.portail-pied { margin-top: 56px; display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Tête d'école */
+.tete-ecole { position: relative; padding-top: 32px; display: grid; gap: 24px 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: center; }
+.tete-ecole .texte { position: relative; display: flex; flex-direction: column; gap: 16px; }
+.cadre-photo { position: relative; aspect-ratio: 16 / 10; max-width: 100%; }
+.cadre-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 200px 32px 32px 200px; }
+.logo-ecole { height: 84px; width: auto; align-self: flex-start; }
+
+/* Profils */
+.onglets { display: flex; flex-wrap: wrap; gap: 8px; }
+.onglet { min-height: 50px; padding: 0 20px; border-radius: 999px; border: 2px solid var(--encre); background: transparent; color: var(--encre); font-weight: 700; cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.onglet:hover { background: var(--blanc); }
+.onglet[aria-selected="true"] { background: var(--encre); color: var(--fond); }
+.liste-liens { display: flex; flex-direction: column; padding: 6px; }
+.lien-ligne { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; border-radius: 18px; text-decoration: none; color: var(--encre); transition: background-color 150ms var(--ease); }
+.lien-ligne:hover { background: var(--fond); color: var(--encre); }
+.lien-ligne span.t { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.lien-ligne b { font-weight: 700; }
+.lien-ligne small { color: var(--gris); font-size: 15px; }
+.lien-ligne svg { color: var(--acc); flex-shrink: 0; }
+.fondu { animation: fondu 220ms var(--ease) both; }
+@keyframes fondu { from { opacity: 0; transform: translateY(6px); } }
+
+/* Frise : le fil de la rivière, signature du site */
+.frise { position: relative; display: flex; flex-direction: column; gap: 18px; padding-left: 40px; }
+.frise::before { content: ""; position: absolute; left: 12px; top: 8px; bottom: 8px; width: 8px; border-radius: 4px; background: radial-gradient(circle, var(--teal-fonce) 1.4px, transparent 2px) center top / 8px 14px repeat-y, var(--teal-doux); }
+.frise-pt { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.frise-pt::before { content: ""; position: absolute; left: -33px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--fond); border: 4px solid var(--teal-fonce); }
+.carte .frise-pt::before { background: var(--blanc); }
+.carte.frise-pt::before { left: -33px; top: 20px; background: var(--fond); }
+.frise-pt.avis::before { border-color: var(--rouge-logo); }
+.frise-pt .quand { font-size: 15px; font-weight: 700; color: var(--teal-fonce); font-variant-numeric: tabular-nums; }
+.frise-pt.avis .quand { color: var(--rouge); }
+.frise-pt > b { font-weight: 700; }
+.num-pt { position: absolute; left: -40px; top: -2px; width: 32px; height: 32px; border-radius: 50%; background: var(--teal-fonce); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
+.frise.numerotee .frise-pt::before { display: none; }
+
+/* Cartes et actualités */
+.carte-lien { display: flex; flex-direction: column; gap: 6px; padding: 22px; text-decoration: none; color: var(--encre); transition: background-color 150ms var(--ease); }
+a.carte-lien:hover { background: var(--acc-doux); color: var(--encre); }
+.actu { overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: var(--encre); transition: background-color 150ms var(--ease); }
+a.actu:hover { background: var(--acc-doux); color: var(--encre); }
+.actu img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.actu .corps { padding: 16px 20px 22px; display: flex; flex-direction: column; gap: 4px; }
+.meta { font-size: 14px; font-weight: 700; color: var(--teal-fonce); font-variant-numeric: tabular-nums; }
+
+/* Restaurant */
+.jours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 520px; }
+.jour { min-height: 68px; border-radius: 22px; border: 2px solid var(--encre); background: transparent; color: var(--encre); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 600; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.jour:hover { background: var(--blanc); }
+.jour b { font-family: var(--f-titre); font-weight: 800; font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
+.jour[aria-selected="true"] { background: var(--encre); color: var(--fond); }
+.allergene { padding: 6px 12px; border-radius: 999px; background: #FCEAB8; font-weight: 600; font-size: 15px; color: var(--encre); }
+.libelle { font-size: 14px; font-weight: 700; color: var(--gris); }
+
+/* Assistant */
+.chat { display: flex; flex-direction: column; gap: 12px; padding: 20px; min-height: 360px; }
+.bulle { max-width: 88%; padding: 12px 16px; border-radius: 20px; line-height: 1.5; }
+.bulle.moi { align-self: flex-end; background: var(--encre); color: var(--fond); border-bottom-right-radius: 6px; }
+.bulle.ecole { align-self: flex-start; background: var(--fond); border-bottom-left-radius: 6px; }
+.bulle .source { display: block; margin-top: 8px; font-size: 14px; color: var(--gris); }
+.bulle.entre { animation: fondu 220ms var(--ease) both; }
+.points { display: inline-flex; gap: 4px; }
+.points i { width: 6px; height: 6px; border-radius: 50%; background: var(--teal-fonce); animation: point 1s infinite ease-in-out; }
+.points i:nth-child(2) { animation-delay: .15s; } .points i:nth-child(3) { animation-delay: .3s; }
+@keyframes point { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+.saisie { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--ligne); }
+.saisie input, .champ { flex: 1; min-width: 0; min-height: 50px; padding: 0 18px; border-radius: 999px; border: 2px solid var(--encre); background: var(--blanc); color: var(--encre); font: inherit; }
+textarea.champ, select.champ { border-radius: 18px; }
+.saisie input:focus, .champ:focus { border-color: var(--acc); outline: none; }
+.suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
+.suggestion { padding: 10px 14px; border-radius: 999px; border: 2px solid var(--encre); background: transparent; color: var(--encre); font-weight: 700; cursor: pointer; font-size: 15px; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.suggestion:hover { background: var(--encre); color: var(--fond); }
+
+/* Panneaux : recherche, menu, langue, cookies */
+.voile { position: fixed; inset: 0; background: rgba(24, 60, 60, .45); z-index: 40; animation: voile 200ms ease both; }
+@keyframes voile { from { opacity: 0; } }
+.panneau { position: fixed; z-index: 41; background: var(--fond); box-shadow: 0 8px 24px rgba(0, 0, 0, .1); }
+.panneau-haut { left: 0; right: 0; top: 0; padding-top: calc(env(safe-area-inset-top, 0px) + 16px); padding-bottom: 20px; animation: descend 220ms var(--ease) both; max-height: 86vh; overflow: auto; border-radius: 0 0 28px 28px; }
+@keyframes descend { from { transform: translateY(-8px); opacity: 0; } }
+.panneau-cote { top: 0; bottom: 0; right: 0; width: min(380px, 92vw); padding: calc(env(safe-area-inset-top, 0px) + 16px) max(20px, env(safe-area-inset-right, 0px)) 24px 20px; overflow: auto; animation: glisse 220ms var(--ease) both; }
+@keyframes glisse { from { transform: translateX(12px); opacity: 0; } }
+.panneau-bas { left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; padding: 24px max(20px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 24px) max(20px, env(safe-area-inset-left, 0px)); animation: monte 300ms var(--ease) both; }
+.panneau-bas .interieur { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.resultat { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 16px; text-decoration: none; color: var(--encre); }
+.resultat:hover, .resultat:focus-visible { background: var(--blanc); color: var(--encre); }
+.resultat small { color: var(--gris); }
+.menu-lien { display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 8px; border-bottom: 1px solid var(--ligne); text-decoration: none; color: var(--encre); font-family: var(--f-titre); font-weight: 700; font-size: 20px; }
+.menu-lien:hover { color: var(--acc); }
+.menu-lien svg { color: var(--acc); }
+.langues { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.langue { min-height: 50px; border-radius: 999px; border: 2px solid var(--encre); background: transparent; color: var(--encre); font-weight: 700; cursor: pointer; }
+.langue[aria-pressed="true"] { background: var(--encre); color: var(--fond); }
+.interrupteur { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--blanc); cursor: pointer; }
+.interrupteur input { width: 24px; height: 24px; accent-color: var(--teal-fonce); flex-shrink: 0; }
+
+/* Toast */
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); z-index: 60; transform: translateX(-50%); background: var(--encre); color: var(--fond); padding: 14px 20px; border-radius: 18px; font-weight: 600; max-width: min(520px, calc(100vw - 32px)); box-shadow: 0 8px 24px rgba(0, 0, 0, .15); animation: toast 220ms var(--ease) both; }
+@keyframes toast { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+/* Espace école */
+.admin-grille { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; }
+.formulaire { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+.formulaire label.titre-champ { font-weight: 700; display: flex; flex-direction: column; gap: 8px; }
+.formulaire textarea.champ { min-height: 88px; padding: 12px 18px; resize: vertical; }
+.choix-publi { display: flex; flex-wrap: wrap; gap: 8px; }
+.choix-publi label { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: var(--fond); cursor: pointer; font-weight: 600; }
+.etiquette-demo { align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: var(--jaune); color: var(--encre); font-size: 14px; font-weight: 700; }
+
+/* Pied */
+.pied { background: var(--encre); color: #E4EFEC; margin-top: 24px; border-radius: 32px 32px 0 0; }
+.pied .enveloppe { padding-block: 36px; display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr)); }
+.pied a { color: #fff; }
+.pied .bas { grid-column: 1 / -1; border-top: 1px solid rgba(255, 255, 255, .14); padding-top: 20px; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; font-size: 14px; color: #BFD3CF; }
+.lien-bouton { background: none; border: 0; padding: 0; color: #fff; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; }
+
+/* Téléphone */
+@media (max-width: 860px) {
+  .riv-h { display: none; }
+  .riv-v { display: block; }
+  .stations { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .station, .station:nth-child(n) { margin-top: 0; flex-direction: row; text-align: left; align-items: center; gap: 16px; padding: 10px; border-radius: 999px 28px 28px 999px; background: var(--blanc); }
+  .station .infos { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .photo-rond { width: 104px; height: 104px; border-width: 6px; }
+  .nom-ecole { font-size: 24px; }
+  .entrer { display: none; }
+  .marque small { display: none; }
+  .marque img { height: 32px; }
+  .rond { width: 42px; height: 42px; }
+  .lang-btn { width: 42px; }
+  .marque strong { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52vw; }
+  body.reseau .marque span { display: none; }
+  body.reseau .marque img { height: 48px; }
+  .lang-btn span { display: none; }
+  .lang-btn { width: 46px; padding: 0; }
+  .portail-tete { padding-top: 28px; }
+  .cadre-photo img { border-radius: 140px 24px 24px 140px; }
+}
+@media (min-width: 861px) { .station .infos { display: contents; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  .trace { stroke-dashoffset: 0; }
+}
+
+/* Parcours : un enfant descend la rivière et grandit à chaque école */
+.perso { position: absolute; left: 0; top: 0; width: var(--pw, 88px); height: var(--ph, 88px); pointer-events: none; opacity: 0; will-change: transform; }
+.perso.actif { opacity: 1; }
+.perso .fig { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: scale(.82); transform-origin: 50% 100%; transition: opacity 220ms var(--ease), transform 220ms var(--ease); }
+.perso .fig.on { opacity: 1; transform: none; }
+.parcours-mobile { display: none; position: relative; margin-top: 8px; height: 92px; }
+.parcours-mobile svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.parcours-mobile .perso { --pw: 48px; --ph: 48px; }
+.rejouer { background: none; border: 0; padding: 0 4px; min-height: 48px; color: var(--encre); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 860px) {
+  .parcours-mobile { display: block; }
+  .rive > .perso { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .perso, .rejouer { display: none !important; }
+}
+
+/* Bouton visite 3D à côté du titre du portail */
+.portail-cote { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; max-width: 24rem; padding-bottom: 8px; }
+.portail-cote .chapeau { padding-bottom: 0; }
+
+/* Assistant flottant */
+.aide-flottante { position: fixed; z-index: 35; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 20px 6px 6px; border: 0; border-radius: 999px; background: var(--encre); color: var(--fond); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 8px 24px rgba(24, 60, 60, .28); transition: transform 150ms var(--ease), background-color 150ms var(--ease); animation: monte 420ms var(--ease) 1.2s both; }
+.aide-flottante:hover { background: var(--teal-fonce); }
+.aide-flottante:active { transform: scale(.97); }
+.aide-flottante .aide-icone, .aide-tete .aide-icone { width: 44px; height: 44px; border-radius: 50%; background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.aide-flottante.ouvert .aide-texte { display: none; }
+.aide-flottante.ouvert { padding-right: 6px; }
+.aide-panneau { position: fixed; z-index: 36; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100vh - 140px)); background: var(--fond); border-radius: 24px; box-shadow: 0 16px 40px rgba(24, 60, 60, .28); display: flex; flex-direction: column; overflow: hidden; animation: aide 240ms var(--ease) both; transform-origin: bottom right; }
+@keyframes aide { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.aide-tete { display: flex; align-items: center; gap: 12px; padding: 14px 12px 14px 16px; background: var(--encre); color: var(--fond); }
+.aide-tete .rond { border-color: rgba(255, 255, 255, .35); color: var(--fond); width: 40px; height: 40px; margin-left: auto; }
+.aide-tete .rond:hover { background: rgba(255, 255, 255, .12); color: var(--fond); }
+.aide-titres { display: flex; flex-direction: column; line-height: 1.2; }
+.aide-titres b { font-family: var(--f-titre); font-weight: 800; font-size: 20px; letter-spacing: -.01em; }
+.aide-titres small { font-size: 14px; color: #BFD8D4; }
+.aide-chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.aide-chat .bulle { max-width: 92%; font-size: 16px; }
+.aide-chat .bulle.ecole { background: var(--blanc); }
+.aide-chat .suggestions { margin-top: 4px; }
+.aide-saisie { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--ligne); background: var(--blanc); }
+.aide-saisie input { flex: 1; min-width: 0; min-height: 46px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--encre); background: var(--blanc); color: var(--encre); font: inherit; }
+.aide-saisie input:focus { outline: none; border-color: var(--teal-fonce); }
+.aide-saisie button { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--teal-fonce); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.aide-grand { display: block; text-align: center; padding: 8px 12px 12px; background: var(--blanc); font-size: 14px; font-weight: 600; color: var(--gris); }
+@media (max-width: 860px) {
+  .aide-flottante { padding: 6px; }
+  .aide-flottante .aide-texte { display: none; }
+  .aide-panneau { left: 8px; right: 8px; width: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); height: min(70vh, 560px); }
+}
+@media print { .aide-flottante, .aide-panneau { display: none; } }
+
+/* Blocs repris du canevas La Rive */
+.titre-ecole { font-family: var(--f-titre); font-weight: 800; font-size: clamp(40px, 5.4vw, 72px); line-height: .95; letter-spacing: -.04em; }
+.titre-ecole em, .titre-xl em { font-style: normal; color: var(--acc); }
+.profils-grille { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.carte-profil { background: var(--blanc); border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 10px; border-top: 8px solid var(--bord); }
+.carte-profil.sombre { background: var(--encre); color: var(--fond); }
+.carte-profil b { font-family: var(--f-titre); font-weight: 800; font-size: 24px; letter-spacing: -.02em; margin-bottom: 2px; }
+.carte-profil a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.carte-profil a:hover { color: var(--acc); }
+.carte-profil.sombre a:hover { color: #F8C030; }
+.profils-onglets { display: none; flex-direction: column; gap: 12px; }
+@media (max-width: 860px) { .profils-grille { display: none; } .profils-onglets { display: flex; } }
+.carte-menu { background: #FCE3D8; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--encre); transition: background-color 150ms var(--ease); }
+.carte-menu:hover { background: #F9D5C5; color: var(--encre); }
+.carte-menu .quand { font-size: 15px; font-weight: 700; color: #A33A12; }
+.carte-menu b { font-family: var(--f-titre); font-weight: 800; font-size: 24px; line-height: 1.1; letter-spacing: -.02em; }
+.carte-menu span.suite { font-weight: 700; margin-top: 4px; }
+.bloc-question { background: var(--encre); color: var(--fond); border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.bloc-question label { font-family: var(--f-titre); font-weight: 800; font-size: 24px; line-height: 1.1; letter-spacing: -.02em; }
+.bloc-question .champ-question { display: flex; align-items: center; gap: 8px; background: var(--fond); border-radius: 999px; padding: 0 8px 0 18px; height: 56px; }
+.bloc-question input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; color: var(--encre); }
+.bloc-question button { width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--teal-fonce); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.bloc-question small { color: #BFD8D4; font-size: 15px; }
+.sourcil { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--cf, var(--gris)); }
+.carte-voie { background: var(--blanc); border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--encre); transition: background-color 150ms var(--ease); }
+.carte-voie:hover { background: var(--acc-doux); color: var(--encre); }
+.carte-voie.forte { box-shadow: 0 0 0 3px var(--teal-fonce); }
+.carte-voie b { font-family: var(--f-titre); font-weight: 800; font-size: 24px; letter-spacing: -.02em; }
+[dir="rtl"] .fleche { transform: scaleX(-1); }
+</style>
+<meta name="robots" content="noindex, nofollow">
+<style>body{margin:0} img{max-width:100%}</style>
+</head>
+<body>
+<header class="entete">
+  <div class="enveloppe">
+    <a class="marque" href="#portail" id="marque">
+      <img id="marque-logo" src="img/logo-secondaire.png" alt="Logo de l'Athénée Royal de la Rive Gauche">
+      <span><strong id="marque-nom">Athénée Royal de la Rive Gauche</strong><small id="marque-sous">Laeken · Wallonie-Bruxelles Enseignement</small></span>
+    </a>
+    <div class="outils">
+      <button class="rond" type="button" id="b-recherche" aria-label="Rechercher">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </button>
+      <button class="rond lang-btn" type="button" id="b-langue" aria-label="Changer de langue">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        <span id="langue-code">FR</span>
+      </button>
+      <button class="rond" type="button" id="b-menu" aria-label="Ouvrir le menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="urgent" id="urgent" role="status">
+  <div class="enveloppe">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>
+    <span id="urgent-texte">Pas de cours le lundi 30 novembre et le mardi 1er décembre : formation du personnel.</span>
+  </div>
+</div>
+
+<main id="contenu">
+
+  <!-- PORTAIL -->
+  <section class="vue" data-vue="portail" aria-labelledby="t-portail">
+    <div class="enveloppe">
+      <div class="portail-tete">
+        <h1 class="titre-xl" id="t-portail" data-t="portail-titre">Toute une scolarité, sur la même <span class="bande">rive</span></h1>
+        <div class="portail-cote">
+          <p class="chapeau" data-t="portail-sous">Quatre écoles à Laeken, de la classe d'accueil à la fin du secondaire. Choisissez la vôtre.</p>
+          <a class="btn btn-plein" href="3d/index.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span data-t="visite3d">Visite virtuelle 3D de l'établissement</span></a>
+        </div>
+      </div>
+      <div class="parcours-mobile" aria-hidden="true">
+        <svg viewBox="0 0 340 92" preserveAspectRatio="xMidYMid meet">
+          <path class="riv-eau" stroke-width="16" d="M 0 70 C 60 48, 110 88, 170 68 S 280 48, 340 66"/>
+          <path class="riv-fil" id="chemin-m" d="M 0 70 C 60 48, 110 88, 170 68 S 280 48, 340 66"/>
+          <circle cx="40" cy="62" r="7" fill="#E86868"/>
+          <circle cx="130" cy="74" r="7" fill="#5870A0"/>
+          <circle cx="220" cy="63" r="7" fill="#50A0A0"/>
+          <circle cx="305" cy="60" r="7" fill="#282870"/>
+        </svg>
+        <div class="perso" aria-hidden="true"><svg class="fig f1" viewBox="0 0 72 72" aria-hidden="true"><ellipse cx="36" cy="69" rx="18" ry="2.5" fill="rgba(24,60,60,.16)"/><g fill="#E86868"><circle cx="20" cy="13" r="6.5"/><path d="M14 21h12l5 26H9z"/><rect x="13" y="45" width="5" height="22" rx="2.5"/><rect x="21" y="45" width="5" height="22" rx="2.5"/><path d="M44 44h22a11 11 0 0 1-11 12h-5a6 6 0 0 1-6-6z"/><path d="M55 44a11 11 0 0 1 11-11v11z" opacity=".75"/></g><path d="M26 27l15 7 4 10" fill="none" stroke="#E86868" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="63" r="4.5" fill="#B23A3A"/><circle cx="62" cy="63" r="4.5" fill="#B23A3A"/></svg><svg class="fig f2" viewBox="0 0 72 72" aria-hidden="true"><ellipse cx="36" cy="69" rx="18" ry="2.5" fill="rgba(24,60,60,.16)"/><g fill="#5870A0"><circle cx="22" cy="9" r="6.5"/><rect x="14" y="17" width="16" height="27" rx="6"/><rect x="15" y="42" width="6" height="26" rx="3"/><rect x="23" y="42" width="6" height="26" rx="3"/><circle cx="50" cy="37" r="5"/><rect x="44" y="43" width="12" height="14" rx="5"/><rect x="45" y="55" width="4" height="13" rx="2"/><rect x="51" y="55" width="4" height="13" rx="2"/></g><path d="M29 24l11 15 5 6" fill="none" stroke="#5870A0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="fig f3" viewBox="0 0 72 72" aria-hidden="true"><ellipse cx="36" cy="69" rx="18" ry="2.5" fill="rgba(24,60,60,.16)"/><g fill="#2F6E6E"><circle cx="34" cy="10" r="7"/><rect x="25" y="19" width="18" height="26" rx="7"/><rect x="41" y="21" width="8" height="16" rx="3" opacity=".7"/><rect x="26" y="43" width="6" height="25" rx="3"/><rect x="36" y="43" width="6" height="25" rx="3"/></g></svg><svg class="fig f4" viewBox="0 0 72 72" aria-hidden="true"><ellipse cx="36" cy="69" rx="18" ry="2.5" fill="rgba(24,60,60,.16)"/><g fill="#282870"><circle cx="32" cy="9" r="7"/><rect x="23" y="18" width="19" height="27" rx="7"/><rect x="24" y="43" width="6" height="25" rx="3"/><rect x="34" y="43" width="6" height="25" rx="3"/><rect x="43" y="40" width="14" height="10" rx="2"/></g><path d="M46 40v-3h8v3" fill="none" stroke="#282870" stroke-width="2"/><path d="M41 27l5 13" fill="none" stroke="#282870" stroke-width="3.5" stroke-linecap="round"/></svg><svg class="fig f5" viewBox="0 0 72 72" aria-hidden="true"><ellipse cx="36" cy="69" rx="18" ry="2.5" fill="rgba(24,60,60,.16)"/><g fill="#183C3C"><circle cx="34" cy="15" r="6.5"/><path d="M22 8l12-5 12 5-12 5z"/><rect x="29" y="9" width="10" height="4" rx="1"/><path d="M25 23h18l6 44H19z"/></g><path d="M44 8v7" stroke="#F8C030" stroke-width="1.6" stroke-linecap="round"/><circle cx="44" cy="16.5" r="2" fill="#F8C030"/><path d="M42 29l8 7" stroke="#183C3C" stroke-width="3.5" stroke-linecap="round"/><rect x="46" y="33" width="14" height="5" rx="2.5" fill="#F8C030" transform="rotate(-20 53 35.5)"/><rect x="51.5" y="32" width="2.5" height="7" fill="#E82038" transform="rotate(-20 53 35.5)"/></svg></div>
+      </div>
+      <div class="rive">
+        <svg class="riv-h" viewBox="0 0 1200 460" preserveAspectRatio="none" aria-hidden="true">
+          <path class="riv-eau trace" style="--long: 1500" stroke-width="54" vector-effect="non-scaling-stroke" pathLength="1500" d="M -40 100 C 60 70, 110 95, 150 95 S 330 230, 450 220 S 640 120, 750 120 S 950 250, 1050 245 S 1190 215, 1260 225"/>
+          <path class="riv-fil" id="chemin-h" vector-effect="non-scaling-stroke" d="M -40 100 C 60 70, 110 95, 150 95 S 330 230, 450 220 S 640 120, 750 120 S 950 250, 1050 245 S 1190 215, 1260 225"/>
+        </svg>
+        <svg class="riv-v" viewBox="0 0 60 1000" preserveAspectRatio="none" aria-hidden="true">
+          <path class="riv-eau trace" style="--long: 1100" stroke-width="30" vector-effect="non-scaling-stroke" pathLength="1100" d="M30 0 C 0 120, 60 220, 30 340 S 0 560, 30 680 S 60 880, 30 1000"/>
+        </svg>
+        <div class="perso" aria-hidden="true"><svg class="fig f1" viewBox="0 0 72 72" aria-hidden="true"><ellipse cx="36" cy="69" rx="18" ry="2.5" fill="rgba(24,60,60,.16)"/><g fill="#E86868"><circle cx="20" cy="13" r="6.5"/><path d="M14 21h12l5 26H9z"/><rect x="13" y="45" width="5" height="22" rx="2.5"/><rect x="21" y="45" width="5" height="22" rx="2.5"/><path d="M44 44h22a11 11 0 0 1-11 12h-5a6 6 0 0 1-6-6z"/><path d="M55 44a11 11 0 0 1 11-11v11z" opacity=".75"/></g><path d="M26 27l15 7 4 10" fill="none" stroke="#E86868" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="63" r="4.5" fill="#B23A3A"/><circle cx="62" cy="63" r="4.5" fill="#B23A3A"/></svg><svg class="fig f2" viewBox="0 0 72 72" aria-hidden="true"><ellipse cx="36" cy="69" rx="18" ry="2.5" fill="rgba(24,60,60,.16)"/><g fill="#5870A0"><circle cx="22" cy="9" r="6.5"/><rect x="14" y="17" width="16" height="27" rx="6"/><rect x="15" y="42" width="6" height="26" rx="3"/><rect x="23" y="42" width="6" height="26" rx="3"/><circle cx="50" cy="37" r="5"/><rect x="44" y="43" width="12" height="14" rx="5"/><rect x="45" y="55" width="4" height="13" rx="2"/><rect x="51" y="55" width="4" height="13" rx="2"/></g><path d="M29 24l11 15 5 6" fill="none" stroke="#5870A0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="fig f3" viewBox="0 0 72 72" aria-hidden="true"><ellipse cx="36" cy="69" rx="18" ry="2.5" fill="rgba(24,60,60,.16)"/><g fill="#2F6E6E"><circle cx="34" cy="10" r="7"/><rect x="25" y="19" width="18" height="26" rx="7"/><rect x="41" y="21" width="8" height="16" rx="3" opacity=".7"/><rect x="26" y="43" width="6" height="25" rx="3"/><rect x="36" y="43" width="6" height="25" rx="3"/></g></svg><svg class="fig f4" viewBox="0 0 72 72" aria-hidden="true"><ellipse cx="36" cy="69" rx="18" ry="2.5" fill="rgba(24,60,60,.16)"/><g fill="#282870"><circle cx="32" cy="9" r="7"/><rect x="23" y="18" width="19" height="27" rx="7"/><rect x="24" y="43" width="6" height="25" rx="3"/><rect x="34" y="43" width="6" height="25" rx="3"/><rect x="43" y="40" width="14" height="10" rx="2"/></g><path d="M46 40v-3h8v3" fill="none" stroke="#282870" stroke-width="2"/><path d="M41 27l5 13" fill="none" stroke="#282870" stroke-width="3.5" stroke-linecap="round"/></svg><svg class="fig f5" viewBox="0 0 72 72" aria-hidden="true"><ellipse cx="36" cy="69" rx="18" ry="2.5" fill="rgba(24,60,60,.16)"/><g fill="#183C3C"><circle cx="34" cy="15" r="6.5"/><path d="M22 8l12-5 12 5-12 5z"/><rect x="29" y="9" width="10" height="4" rx="1"/><path d="M25 23h18l6 44H19z"/></g><path d="M44 8v7" stroke="#F8C030" stroke-width="1.6" stroke-linecap="round"/><circle cx="44" cy="16.5" r="2" fill="#F8C030"/><path d="M42 29l8 7" stroke="#183C3C" stroke-width="3.5" stroke-linecap="round"/><rect x="46" y="33" width="14" height="5" rx="2.5" fill="#F8C030" transform="rotate(-20 53 35.5)"/><rect x="51.5" y="32" width="2.5" height="7" fill="#E82038" transform="rotate(-20 53 35.5)"/></svg></div>
+        <nav class="stations" aria-label="Choisir une école">
+          <a class="station" href="#clementines" style="--i: 0; --c: var(--corail); --cf: var(--corail-fonce)">
+            <span class="photo-rond"><img src="img/classe-maternelle.jpg" alt=""></span>
+            <span class="infos">
+              <span class="etape" data-t="etape1">Étape 1</span>
+              <span class="nom-ecole">Les Clémentines</span>
+              <span class="muet" data-t="niv-clem">De la classe d'accueil à la 2e primaire</span>
+            </span>
+            <span class="entrer"><span data-t="entrer">Entrer</span> <svg class="fleche" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="station" href="#petit-rive-gauche" style="--i: 1; --c: var(--bleu); --cf: var(--bleu-fonce)">
+            <span class="photo-rond"><img src="img/classe-primaire.jpg" alt=""></span>
+            <span class="infos">
+              <span class="etape" data-t="etape2">Étape 2</span>
+              <span class="nom-ecole">Petit Rive Gauche</span>
+              <span class="muet" data-t="niv-prg">De la 3e à la 6e primaire</span>
+            </span>
+            <span class="entrer"><span data-t="entrer">Entrer</span> <svg class="fleche" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="station" href="#rive-gauche" style="--i: 2; --c: var(--teal); --cf: var(--teal-fonce)">
+            <span class="photo-rond"><img src="img/cour-basilique.jpg" alt="" style="object-position: 38% 50%"></span>
+            <span class="infos">
+              <span class="etape" data-t="etape3">Étape 3</span>
+              <span class="nom-ecole">Rive Gauche</span>
+              <span class="muet" data-t="niv-rg">Secondaire : général, technique, professionnel, DASPA</span>
+            </span>
+            <span class="entrer"><span data-t="entrer">Entrer</span> <svg class="fleche" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="station" href="#cefa" style="--i: 3; --c: var(--marine); --cf: var(--marine)">
+            <span class="photo-rond"><img src="img/atelier-auto.jpg" alt=""></span>
+            <span class="infos">
+              <span class="etape" data-t="alternance">Ou en alternance</span>
+              <span class="nom-ecole">CEFA Laeken</span>
+              <span class="muet" data-t="niv-cefa">Alternance : 2 jours à l'école, 3 en entreprise</span>
+            </span>
+            <span class="entrer"><span data-t="entrer">Entrer</span> <svg class="fleche" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+        </nav>
+      </div>
+      <div class="portail-pied">
+        <a class="btn btn-plein" href="#infos" data-t="infos">Infos pratiques de A à Z</a>
+        <a class="btn" href="#assistant" data-t="question">Poser une question</a>
+        <button class="rejouer" type="button" id="b-parcours">Revoir le parcours</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÉCOLE (gabarit commun, rempli selon l'implantation) -->
+  <section class="vue" data-vue="ecole" hidden aria-labelledby="t-ecole">
+    <div class="enveloppe">
+      <div class="tete-ecole">
+        <div class="texte">
+          <span class="puce" id="ecole-niveau">Secondaire</span>
+          <h1 class="titre-ecole" id="t-ecole">Rive Gauche</h1>
+          <p class="chapeau" id="ecole-accroche"></p>
+        </div>
+        <div class="cadre-photo">
+          <img id="ecole-photo" src="img/cour-basilique.jpg" alt="">
+        </div>
+      </div>
+
+      <div class="section" id="bloc-profils">
+        <h2 class="titre-m" data-t="vous-etes">Vous êtes…</h2>
+        <div class="profils-grille" id="profils-grille"></div>
+        <div class="profils-onglets">
+          <div class="onglets" role="tablist" aria-label="Choisir son profil" id="onglets-profil"></div>
+          <div class="carte"><div class="liste-liens" id="liens-profil" role="tabpanel"></div></div>
+        </div>
+      </div>
+
+      <div class="section" id="bloc-ecole-infos"></div>
+    </div>
+  </section>
+
+  <!-- ABSENCES -->
+  <section class="vue" data-vue="absences" hidden aria-labelledby="t-abs">
+    <div class="enveloppe" style="max-width: 860px">
+      <div class="section">
+        <a href="#infos" class="retour">Infos pratiques</a>
+        <span class="puce">Infos de A à Z · Secondaire</span>
+        <h1 class="titre-l" id="t-abs">Absences et retards</h1>
+      </div>
+      <div class="section">
+        <h2 class="titre-s">Que se passe-t-il ?</h2>
+        <div class="onglets" role="tablist" aria-label="Situation" id="onglets-cas"></div>
+        <div class="carte" style="padding: 22px; display: flex; flex-direction: column; gap: 18px">
+          <h3 class="titre-m" id="cas-titre"></h3>
+          <div class="frise numerotee" id="cas-etapes"></div>
+        </div>
+      </div>
+      <div class="section">
+        <h2 class="titre-m">Les justificatifs acceptés</h2>
+        <div class="grille">
+          <div class="carte" style="padding: 18px"><b>Le billet des parents</b><p class="muet">Sur le modèle donné en début d'année. 16 demi-journées maximum par an.</p></div>
+          <div class="carte" style="padding: 18px"><b>Le certificat médical</b><p class="muet">En français ou traduit, avec le nom du médecin et de l'élève, les dates, la signature et le cachet.</p></div>
+          <div class="carte" style="padding: 18px"><b>Un document officiel</b><p class="muet">Une justification délivrée par une autorité publique.</p></div>
+        </div>
+        <p class="carte" style="padding: 16px 20px; background: var(--panneau); border: 0">Les absences apparaissent dans École en ligne avec environ une semaine de décalage.</p>
+        <p class="petit muet">Source : règlement d'ordre intérieur du secondaire, articles VI.3 à VI.7.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HORAIRES -->
+  <section class="vue" data-vue="horaires" hidden aria-labelledby="t-hor">
+    <div class="enveloppe" style="max-width: 860px">
+      <div class="section">
+        <a href="#infos" class="retour">Infos pratiques</a>
+        <span class="puce">Infos de A à Z · Secondaire</span>
+        <h1 class="titre-l" id="t-hor">Horaires et entrées</h1>
+      </div>
+      <div class="section">
+        <div class="carte" style="padding: 22px; display: flex; flex-direction: column; gap: 14px">
+          <h2 class="titre-m">Une journée de cours</h2>
+          <div class="frise">
+            <div class="frise-pt"><span class="quand">8 h 30 – 11 h 00</span><b>Heures 1 à 3</b></div>
+            <div class="frise-pt avis"><span class="quand">11 h 00 – 11 h 20</span><b>Récréation</b></div>
+            <div class="frise-pt"><span class="quand">11 h 20 – 13 h 00</span><b>Heures 4 et 5</b></div>
+            <div class="frise-pt avis"><span class="quand">13 h 00 – 13 h 50</span><b>Temps de midi</b></div>
+            <div class="frise-pt"><span class="quand">13 h 50 – 16 h 20</span><b>Heures 6 à 8</b></div>
+          </div>
+          <p style="padding: 12px 16px; border-radius: 10px; background: var(--panneau); font-weight: 500">Le mercredi, les cours finissent à 13 h 00.</p>
+        </div>
+      </div>
+      <div class="section">
+        <h2 class="titre-m">Par quelle porte entrer ?</h2>
+        <div class="grille">
+          <div class="carte carte-lien"><b class="titre-s">1re, 2e et DASPA</b><span class="muet">Rue Marie-Christine 83</span></div>
+          <div class="carte carte-lien"><b class="titre-s">3e à 6e</b><span class="muet">Rue de Molenbeek 45, entrée latérale</span></div>
+        </div>
+      </div>
+      <div class="section">
+        <h2 class="titre-m">Le temps de midi</h2>
+        <div class="carte" style="padding: 18px; display: flex; flex-direction: column; gap: 8px">
+          <span><b>1re, 2e et 3e :</b> les élèves restent au réfectoire.</span>
+          <span><b>4e, 5e et 6e :</b> sortie possible avec la carte de sortie.</span>
+          <a href="#restaurant">Voir le menu de la semaine</a>
+        </div>
+        <div class="carte" style="padding: 6px 18px">
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--ligne)"><span>École ouverte lundi, mardi, jeudi, vendredi</span><b>7 h 45 – 16 h 30</b></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0"><span>Mercredi</span><b>7 h 45 – 13 h 00</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESTAURANT -->
+  <section class="vue" data-vue="restaurant" hidden aria-labelledby="t-resto">
+    <div class="enveloppe" style="max-width: 860px">
+      <div class="section">
+        <a href="#infos" class="retour">Infos pratiques</a>
+        <span class="puce">Infos de A à Z · Secondaire</span>
+        <h1 class="titre-l" id="t-resto">Le restaurant</h1>
+        <p class="chapeau">Semaine du 23 au 27 novembre</p>
+      </div>
+      <div class="section">
+        <div class="jours" role="tablist" aria-label="Choisir le jour" id="jours"></div>
+        <div class="carte" id="menu-jour" style="padding: 24px; display: flex; flex-direction: column; gap: 16px; max-width: 640px"></div>
+        <div class="grille" style="max-width: 860px">
+          <p class="carte" style="padding: 16px 18px">Le solde de la carte restaurant se consulte dans <b>École en ligne</b>.</p>
+          <p class="carte" style="padding: 16px 18px">Pas de repas le mercredi : les cours finissent à 13 h 00.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INFOS A-Z -->
+  <section class="vue" data-vue="infos" hidden aria-labelledby="t-infos">
+    <div class="enveloppe" style="max-width: 960px">
+      <div class="section">
+        <span class="puce">Secondaire</span>
+        <h1 class="titre-l" id="t-infos">Infos pratiques de A à Z</h1>
+        <p class="chapeau">Tout ce qu'il faut savoir au quotidien, rangé par mot-clé.</p>
+      </div>
+      <div class="section" id="az"></div>
+      <div class="section">
+        <h2 class="titre-m">Qui contacter ?</h2>
+        <div class="grille">
+          <div class="carte carte-lien"><b class="titre-s">Secrétariat</b><span>02 427 97 67</span><span class="muet">info@arrg.be</span></div>
+          <div class="carte carte-lien"><b class="titre-s">Mot de passe oublié</b><span class="muet">Office 365 et École en ligne</span><span>informatique@arrg.be</span></div>
+          <div class="carte carte-lien"><b class="titre-s">Centre PMS</b><span class="muet">Un service public gratuit pour les soucis scolaires ou personnels.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMATION -->
+  <section class="vue" data-vue="mecanique" hidden aria-labelledby="t-meca">
+    <div class="enveloppe">
+      <div class="tete-ecole">
+        <div class="texte">
+          <a href="#rive-gauche" class="retour">Rive Gauche · formations</a>
+          <span class="puce">Technique de qualification, de la 3e à la 6e</span>
+          <h1 class="titre-l" id="t-meca">Mécanique automobile</h1>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px">
+            <a class="btn btn-acc" href="#" data-demo="L'inscription en ligne fait partie du site final.">S'inscrire en 3e</a>
+            <a class="btn" href="3d/index.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Voir l'école en 3D</a>
+          </div>
+        </div>
+        <div class="cadre-photo">
+          <img src="img/atelier-auto.jpg" alt="L'atelier de mécanique automobile, plusieurs voitures sur ponts">
+        </div>
+      </div>
+      <div class="admin-grille" style="margin-top: 32px">
+        <div class="section">
+          <h2 class="titre-m">Le parcours</h2>
+          <div class="frise numerotee">
+            <div class="frise-pt"><span class="num-pt">3e</span><b class="titre-s">Mécanique automobile</b><span class="muet">Première année du technique, au 2e degré.</span></div>
+            <div class="frise-pt"><span class="num-pt">4e</span><b class="titre-s">Mécanicien polyvalent automobile</b><span class="muet">Premières épreuves de qualification.</span></div>
+            <div class="frise-pt"><span class="num-pt" style="font-size: 12px">5-6e</span><b class="titre-s">Mécanicien polyvalent automobile</b><span class="muet">Stages obligatoires en entreprise.</span></div>
+            <div class="frise-pt"><span class="num-pt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><b class="titre-s">Deux diplômes en fin de 6e</b><span class="muet">Le CESS, qui ouvre les études supérieures, et le certificat de qualification, pour travailler.</span></div>
+          </div>
+        </div>
+        <div class="section">
+          <h2 class="titre-m">Bon à savoir</h2>
+          <div class="carte" style="padding: 16px 18px"><b>Des stages en entreprise</b><p class="muet">Stages d'observation au 2e degré, stages obligatoires au 3e degré.</p></div>
+          <div class="carte" style="padding: 16px 18px"><b>Des cours au CTA</b><p class="muet">Certains cours se donnent au Centre de technologies avancées.</p></div>
+          <div class="carte" style="padding: 16px 18px"><b>Documents</b><p><a href="#" data-demo="Les PDF de l'école seront allégés et rangés ici.">Grille horaire de 3e (PDF)</a><br><a href="#" data-demo="Les PDF de l'école seront allégés et rangés ici.">Fiche métier : mécanicien polyvalent automobile (PDF)</a></p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AGENDA -->
+  <section class="vue" data-vue="agenda" hidden aria-labelledby="t-agenda">
+    <div class="enveloppe" style="max-width: 900px">
+      <div class="section">
+        <h1 class="titre-l" id="t-agenda">La vie de l'école</h1>
+        <div class="onglets" role="tablist" aria-label="Affichage" id="onglets-agenda"></div>
+      </div>
+      <div class="section" id="agenda-corps"></div>
+    </div>
+  </section>
+
+  <!-- ASSISTANT -->
+  <section class="vue" data-vue="assistant" hidden aria-labelledby="t-assistant">
+    <div class="enveloppe" style="max-width: 760px">
+      <div class="section">
+        <h1 class="titre-l" id="t-assistant">Une question ?</h1>
+        <p class="chapeau">L'assistant répond avec les informations publiées par l'école, cite sa source, et vous oriente vers le bon service quand il ne sait pas.</p>
+        <div class="suggestions" id="suggestions"></div>
+      </div>
+      <div class="section">
+        <div class="carte">
+          <div class="chat" id="chat" aria-live="polite"></div>
+          <form class="saisie" id="form-chat">
+            <label for="q-chat" class="petit" style="position: absolute; left: -9999px">Votre question</label>
+            <input id="q-chat" type="text" autocomplete="off" placeholder="Ex. : le GSM est-il permis ?">
+            <button class="btn btn-acc" type="submit">Envoyer</button>
+          </form>
+        </div>
+        <p class="petit muet">Démonstration : réponses préparées à partir du règlement et des pages de l'école. Aucune question n'est enregistrée.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESPACE ÉCOLE -->
+  <section class="vue" data-vue="espace-ecole" hidden aria-labelledby="t-admin">
+    <div class="enveloppe">
+      <div class="section">
+        <span class="etiquette-demo">Démonstration</span>
+        <h1 class="titre-l" id="t-admin">Espace école</h1>
+        <p class="chapeau">Ce que verra l'équipe de l'école pour mettre le site à jour, sans passer par nous.</p>
+      </div>
+      <div id="admin-connexion" class="section">
+        <div class="carte" style="padding: 28px; max-width: 520px; display: flex; flex-direction: column; gap: 14px">
+          <h2 class="titre-m">Connexion du personnel</h2>
+          <p class="muet">Avec le compte Microsoft 365 de l'école. Aucun mot de passe en plus.</p>
+          <button class="btn btn-plein" type="button" id="b-connexion">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="9" height="9" fill="#F25022"/><rect x="13" y="2" width="9" height="9" fill="#7FBA00"/><rect x="2" y="13" width="9" height="9" fill="#00A4EF"/><rect x="13" y="13" width="9" height="9" fill="#FFB900"/></svg>
+            Se connecter avec Microsoft 365
+          </button>
+          <p class="petit muet">Maquette : le bouton ouvre l'espace sans vraie connexion.</p>
+        </div>
+      </div>
+      <div id="admin-tableau" class="section" hidden>
+        <div class="admin-grille">
+          <form class="carte formulaire" id="form-actu">
+            <h2 class="titre-m">Publier une actualité</h2>
+            <label class="titre-champ" for="a-titre">Titre
+              <input class="champ" id="a-titre" type="text" required placeholder="Ex. : Rentrée des classes">
+            </label>
+            <label class="titre-champ" for="a-date">Date de l'événement
+              <input class="champ" id="a-date" type="date" required>
+            </label>
+            <label class="titre-champ" for="a-texte">Texte court
+              <textarea class="champ" id="a-texte" placeholder="Ex. : Accueil des élèves de 1re à 8 h 30, rue Marie-Christine 83."></textarea>
+            </label>
+            <label class="titre-champ" for="a-ecole">Pour quelle école ?
+              <select class="champ" id="a-ecole">
+                <option value="rg">Rive Gauche (secondaire)</option>
+                <option value="clem">Les Clémentines</option>
+                <option value="prg">Petit Rive Gauche</option>
+                <option value="cefa">CEFA Laeken</option>
+                <option value="tout">Toutes les écoles</option>
+              </select>
+            </label>
+            <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px">
+              <legend style="font-weight: 500; margin-bottom: 8px">Publication</legend>
+              <div class="choix-publi">
+                <label for="p-maint"><input type="radio" name="publi" id="p-maint" value="maintenant" checked> Tout de suite</label>
+                <label for="p-prog"><input type="radio" name="publi" id="p-prog" value="programmer"> Programmer</label>
+              </div>
+              <label class="titre-champ" for="a-quand" id="l-quand" hidden>Visible à partir du
+                <input class="champ" id="a-quand" type="datetime-local">
+              </label>
+            </fieldset>
+            <button class="btn btn-acc" type="submit" id="b-publier">Publier</button>
+          </form>
+
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <form class="carte formulaire" id="form-urgent">
+              <h2 class="titre-m">Avis urgent</h2>
+              <p class="muet">S'affiche en haut de toutes les pages, sur téléphone comme sur ordinateur.</p>
+              <label class="titre-champ" for="u-texte">Message
+                <textarea class="champ" id="u-texte"></textarea>
+              </label>
+              <label class="interrupteur" for="u-actif"><span>Afficher l'avis sur le site</span><input type="checkbox" id="u-actif" checked></label>
+              <button class="btn btn-plein" type="submit">Mettre à jour l'avis</button>
+            </form>
+            <div class="carte formulaire">
+              <h2 class="titre-m">Ce que l'école gère seule</h2>
+              <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px">
+                <li>Actualités, agenda et avis urgents</li>
+                <li>Pages, fiches pratiques et formations</li>
+                <li>Photos, documents et menu du restaurant</li>
+                <li>Contacts des services</li>
+              </ul>
+              <p class="petit muet">Chaque modification garde un historique : on peut revenir en arrière.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div class="enveloppe">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <b style="font-family: var(--f-titre); font-size: 22px; font-weight: 800">Athénée Royal de la Rive Gauche</b>
+      <span>Rue Marie-Christine 83, 1020 Laeken</span>
+      <span>02 427 97 67 · info@arrg.be</span>
+    </div>
+    <nav aria-label="Pied de page" style="display: flex; flex-direction: column; gap: 6px">
+      <a href="#infos">Infos pratiques</a>
+      <a href="#agenda">Agenda et actualités</a>
+      <a href="#assistant">Poser une question</a>
+      <a href="#espace-ecole">Espace école</a>
+    </nav>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span>École officielle Wallonie-Bruxelles Enseignement</span>
+      <button class="lien-bouton" type="button" id="b-cookies-pied" style="text-align: left">Gérer les cookies</button>
+    </div>
+    <div class="bas">
+      <span>Maquette de démonstration LevainLab · contenus repris du site actuel de l'école</span>
+      <button class="lien-bouton" type="button" id="b-rejouer">Rejouer la démonstration</button>
+    </div>
+  </div>
+</footer>
+
+<button class="aide-flottante" id="b-aide" type="button" aria-expanded="false" aria-controls="aide-panneau">
+  <span class="aide-icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg></span>
+  <span class="aide-texte">Peut-on vous aider ?</span>
+</button>
+<section class="aide-panneau" id="aide-panneau" hidden role="dialog" aria-labelledby="aide-titre">
+  <header class="aide-tete">
+    <span class="aide-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+    <span class="aide-titres"><b id="aide-titre">Peut-on vous aider ?</b><small>Assistant de l'école, dans votre langue</small></span>
+    <button class="rond" type="button" id="aide-fermer" aria-label="Fermer l'assistant"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <div class="aide-chat" id="aide-chat" aria-live="polite">
+    <div class="bulle ecole">Bonjour. Posez votre question sur l'école : absences, horaires, repas, inscriptions. Je réponds avec les informations publiées par l'école.</div>
+    <div class="suggestions" id="aide-suggestions"></div>
+  </div>
+  <form class="aide-saisie" id="aide-form">
+    <label for="aide-q" style="position: absolute; left: -9999px">Votre question</label>
+    <input id="aide-q" type="text" autocomplete="off" placeholder="Écrivez votre question">
+    <button type="submit" aria-label="Envoyer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+  <a class="aide-grand" href="#assistant">Ouvrir l'assistant en grand</a>
+</section>
+
+<div id="couches"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const echap = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const sansAccent = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stock = {
+    lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    ecrire(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* stockage indisponible */ } },
+    vider(k) { try { localStorage.removeItem(k); } catch (e) { /* idem */ } }
+  };
+
+  /* ---------- Données réelles (site actuel et documents de l'école) ---------- */
+  const ECOLES = {
+    reseau: { nom: 'Athénée Royal de la Rive Gauche', sous: 'Laeken · Wallonie-Bruxelles Enseignement', logo: 'img/logo-secondaire.png' },
+    rg: {
+      nom: 'Rive Gauche', sous: 'Secondaire · ARRG Laeken', logo: 'img/logo-secondaire.png', niveau: 'Secondaire',
+      titre: "Une école à taille humaine, avec beaucoup de choix <em>d'options</em>",
+      accroche: 'Général, technique, professionnel, DASPA et alternance, rue Marie-Christine à Laeken.',
+      photo: 'img/cour-basilique.jpg', alt: "La cour du secondaire, avec l'église Notre-Dame de Laeken au loin", profils: true
+    },
+    clem: {
+      nom: 'Les Clémentines', sous: 'De la classe d’accueil à la 2e primaire', logo: 'img/logo-clementines.png', niveau: "De la classe d'accueil à la 2e primaire",
+      titre: "Le bien-être des élèves <em>d'abord</em>",
+      accroche: "Confiance en soi, autonomie et mixité culturelle, de la classe d'accueil à la 2e primaire.",
+      photo: 'img/classe-maternelle.jpg', alt: 'Une classe maternelle colorée'
+    },
+    prg: {
+      nom: 'Petit Rive Gauche', sous: 'De la 3e à la 6e primaire', logo: 'img/logo-petit-rive-gauche.png', niveau: 'De la 3e à la 6e primaire',
+      titre: 'Beaucoup de <em>bienveillance</em>',
+      accroche: 'Une attention aux difficultés de chaque élève, et un vrai soin du passage en 1re secondaire.',
+      photo: 'img/classe-primaire.jpg', alt: 'Une classe du Petit Rive Gauche avec tableau interactif'
+    },
+    cefa: {
+      nom: 'CEFA Laeken', sous: 'Centre d’éducation et de formation en alternance', logo: 'img/logo-cefa.jpg', niveau: 'Alternance',
+      titre: 'Apprendre un métier en <em>alternance</em>',
+      accroche: "2 jours de cours à l'école, 3 jours en entreprise, avec un contrat.",
+      photo: 'img/atelier-tech.jpg', alt: 'Un atelier technique'
+    }
+  };
+
+  const PROFILS = [
+    { id: 'futur', label: 'Futur élève', t: 'p-futur', liens: [
+      ['Nos formations', 'Général, technique, professionnel', '#mecanique'],
+      ["S'inscrire", 'Les étapes et les documents', 'demo:Les inscriptions en ligne font partie du site final.'],
+      ["Visiter l'école en 3D", 'Ateliers, classes, cour', 'demo:La visite 3D s’ouvrira ici dans le site final.'],
+      ['Le DASPA', 'Arrivé récemment en Belgique ? Cours de français en petit groupe', '#assistant'],
+      ["La vie de l'école", 'Projets, sorties, actualités', '#agenda']
+    ] },
+    { id: 'parent', label: 'Parent', t: 'p-parent', liens: [
+      ['Justifier une absence', 'Dès le lendemain, au plus tard le 4e jour', '#absences'],
+      ['Horaires et entrées', 'Cours de 8 h 30 à 16 h 20', '#horaires'],
+      ['Menu du restaurant', 'Le menu de la semaine, avec les allergènes', '#restaurant'],
+      ['École en ligne', 'Bulletins, absences, communications', 'demo:Lien vers École en ligne (outil existant de l’école).'],
+      ['Contacter un service', 'Secrétariat, mot de passe, centre PMS', '#infos']
+    ] },
+    { id: 'eleve', label: 'Élève ARRG', t: 'p-eleve', liens: [
+      ['Horaire des cours', 'Périodes, récréation, temps de midi', '#horaires'],
+      ['École en ligne', 'Points, absences, calendrier', 'demo:Lien vers École en ligne (outil existant de l’école).'],
+      ['Office 365', 'Mail et outils Microsoft', 'demo:Lien vers Office 365.'],
+      ['Menu du restaurant', 'Le menu de la semaine', '#restaurant'],
+      ['Mot de passe oublié', 'informatique@arrg.be', '#infos']
+    ] },
+    { id: 'perso', label: 'Personnel', t: 'p-perso', liens: [
+      ['Mur Virtuel', 'Réservations, locaux, retards et absences', 'demo:Ouvre le Mur Virtuel existant de l’école.'],
+      ['Office 365', 'Mail et Teams', 'demo:Lien vers Office 365.'],
+      ['École en ligne', 'Encodage des points et examens', 'demo:Lien vers École en ligne.'],
+      ['Mettre le site à jour', 'Actualités, avis urgent, pages', '#espace-ecole'],
+      ['Documents internes', 'Accès réservé au personnel', 'demo:Accès réservé, après connexion Microsoft 365.']
+    ] }
+  ];
+
+  const CAS = [
+    { id: 'jour', label: 'Absent 1 jour', titre: 'Votre enfant a été absent une journée', etapes: [
+      ['Préparez le justificatif', 'Billet des parents, certificat médical ou document officiel.'],
+      ['Dès le lendemain', "À son retour, l'élève remet le justificatif à son éducateur référent."],
+      ['Suivi dans École en ligne', "L'absence y apparaît avec environ une semaine de décalage."]
+    ] },
+    { id: 'long', label: 'Plusieurs jours', titre: "L'absence dure plusieurs jours", etapes: [
+      ['Gardez les documents', 'Un certificat médical si votre enfant est malade.'],
+      ['Au plus tard le 4e jour', "Le justificatif doit arriver chez l'éducateur de niveau."],
+      ['Au retour', "L'élève remet l'original à son éducateur référent."]
+    ] },
+    { id: 'retard', label: 'En retard', titre: 'Votre enfant arrive en retard', etapes: [
+      ['Passer par la loge', "L'élève explique la raison de son retard, qui est enregistrée."],
+      ['Rejoindre sa classe', 'Tout de suite, puis remettre un justificatif comme pour une absence.'],
+      ['Attention', "Plus de 50 minutes de retard compte comme une absence. Dès le 5e retard, l'éducateur convoque l'élève."]
+    ] }
+  ];
+
+  const MENU = [
+    { id: 'lun', court: 'lun.', num: '23', long: 'Lundi 23 novembre', plat: 'Pâtes gratinées à la crème', all: ['Œuf', 'Lait', 'Gluten', 'Arachide', 'Fruits à coque'] },
+    { id: 'mar', court: 'mar.', num: '24', long: 'Mardi 24 novembre', plat: 'Mafé de viande, riz et crudités', all: ['Gluten', 'Moutarde', 'Arachide', 'Fruits à coque', 'Lait'] },
+    { id: 'jeu', court: 'jeu.', num: '26', long: 'Jeudi 26 novembre', plat: 'Pâtes aux scampis et aux légumes', all: ['Gluten', 'Crustacés', 'Lait', 'Céleri', 'Arachide', 'Fruits à coque'], note: 'Pas de cours ce jour-là.' },
+    { id: 'ven', court: 'ven.', num: '27', long: 'Vendredi 27 novembre', plat: 'Pita de poulet et frites', all: ['Œuf', 'Lait'] }
+  ];
+
+  const EVENEMENTS = [
+    { iso: '2026-11-20', quand: 'Vendredi 20 novembre', titre: 'Fin de la première période', detail: '', avis: false, ecole: 'rg' },
+    { iso: '2026-11-26', quand: 'Jeudi 26 novembre', titre: 'Pas de cours', detail: 'Suspension des cours pour les élèves.', avis: true, ecole: 'rg' },
+    { iso: '2026-11-27', quand: 'Vendredi 27 novembre · 15 h 30 – 17 h 10', titre: 'Réunion des parents et remise des bulletins', detail: 'Rencontre avec les enseignants, les éducateurs et les accompagnateurs. Rendez-vous via École en ligne.', avis: false, ecole: 'rg' },
+    { iso: '2026-11-30', quand: 'Lundi 30 novembre et mardi 1er décembre', titre: 'Pas de cours', detail: 'Les membres du personnel sont en formation.', avis: true, ecole: 'rg' }
+  ];
+
+  const ACTUS = [
+    { img: 'img/atelier-auto.jpg', type: 'Projet', date: '12 novembre', titre: 'Les 5TQA en action' },
+    { img: 'img/atelier-tech.jpg', type: 'Projet', date: '12 novembre', titre: "Les 3TE dans l'atelier" },
+    { img: 'img/classe-secondaire.jpg', type: 'Avis', date: '20 novembre', titre: 'Fin de la première période' }
+  ];
+  const ACTUS_LISTE = [
+    ['Sortie', 'Les 4TE au CTA'], ['Sortie', 'Les 6A au Parlement fédéral'], ['Sport', 'Journée sportive des 2e'], ['Sortie', 'Les 3A à la Cité des métiers']
+  ];
+
+  const AZ = [
+    ['A', [['Absences', '#absences'], ['Allergènes', '#restaurant']]],
+    ['C', [['Calendrier', '#agenda'], ['Contacts', '#infos-contacts']]],
+    ['E', [['École en ligne', 'demo:Lien vers École en ligne.'], ['Entrées', '#horaires']]],
+    ['G', [['GSM', 'q:Le GSM est-il permis ?']]],
+    ['H', [['Horaires', '#horaires']]],
+    ['I', [['Inscriptions', 'q:Comment inscrire mon enfant ?']]],
+    ['M', [['Menu', '#restaurant'], ['Mercredi après-midi', 'q:Y a-t-il cours le mercredi après-midi ?']]],
+    ['P', [['Paiements et frais', 'q:Est-ce que l’école est payante ?'], ['PMS', 'q:Qui contacter pour un souci ?']]],
+    ['R', [['Restaurant', '#restaurant'], ['Retards', '#absences']]],
+    ['S', [['Sport : la tenue', 'q:Quelle tenue pour le sport ?']]],
+    ['T', [['Temps de midi', '#horaires'], ['Transports', '#horaires']]]
+  ];
+
+  const FAQ = [
+    { mots: ['absen', 'justifi', 'malade', 'certificat'], r: "Une absence d'un jour se justifie dès le lendemain. Si elle dure, le justificatif doit arriver au plus tard le 4e jour chez l'éducateur de niveau. Les parents peuvent justifier 16 demi-journées par an.", s: "Règlement d'ordre intérieur, art. VI.4 et VI.6", lien: ['Voir la fiche Absences', '#absences'] },
+    { mots: ['retard'], r: "L'élève passe par la loge et explique son retard. Plus de 50 minutes de retard compte comme une absence. Dès le 5e retard, l'éducateur référent le convoque.", s: "Règlement d'ordre intérieur, art. VI.2, VI.6 et VI.7", lien: ['Voir la fiche', '#absences'] },
+    { mots: ['mercredi'], r: "Non. Au secondaire, il n'y a pas cours le mercredi après-midi : les cours finissent à 13 h 00.", s: "Règlement d'ordre intérieur, art. II.6" },
+    { mots: ['gsm', 'telephone', 'portable', 'smartphone'], r: "Le GSM est interdit dans l'enceinte de l'école. Pour un message urgent, passez par les éducateurs ou le téléphone fixe de l'école : 02 427 97 67.", s: "Règlement d'ordre intérieur, art. IV.1" },
+    { mots: ['inscri'], r: "En 1re année : prenez rendez-vous au 02 427 97 67 ou passez par le site inscription.cfwb.be. Pour une autre année : remplissez le formulaire, puis passez au secrétariat pendant la période d'inscription. Un élève mineur vient avec un parent et les cartes d'identité.", s: "Pages Inscriptions et règlement, art. III.2" },
+    { mots: ['sport', 'gym', 'tenue'], r: "Short, legging ou jogging, chaussures de sport, chaussettes de rechange, et des chaussures propres pour la salle.", s: "Liste du matériel pour les élèves" },
+    { mots: ['pay', 'frais', 'gratuit'], r: "L'école ne demande pas de paiement à l'inscription. Certains frais restent possibles : natation, activités culturelles et sportives, séjours, photocopies (75 € par an au maximum), prêt de livres et d'outillage. Au-delà de 50 €, on peut demander à payer en plusieurs fois.", s: "Document Gratuité de l'école" },
+    { mots: ['menu', 'mange', 'repas', 'cantine', 'restaurant'], r: "Ce lundi 23 novembre : potage du jour, pâtes gratinées à la crème, dessert. Les 1re, 2e et 3e mangent au réfectoire ; les 4e à 6e peuvent sortir avec la carte de sortie.", s: 'Menu de novembre 2026 et règlement, art. VI.10', lien: ['Toute la semaine', '#restaurant'] },
+    { mots: ['heure', 'horaire', 'commence', 'finit', 'termine'], r: "Les cours vont de 8 h 30 à 16 h 20 (13 h 00 le mercredi). L'école ouvre dès 7 h 45.", s: "Règlement d'ordre intérieur, art. II.4 et II.6", lien: ['Horaires et entrées', '#horaires'] },
+    { mots: ['entree', 'porte', 'adresse', 'ou est'], r: "Les 1re, 2e et DASPA entrent rue Marie-Christine 83. Les 3e à 6e entrent par la rue de Molenbeek 45.", s: "Règlement d'ordre intérieur, art. II.4", lien: ['Horaires et entrées', '#horaires'] },
+    { mots: ['souci', 'probleme', 'pms', 'psy', 'aide'], r: "Le centre PMS est un service public gratuit qui aide les élèves et les familles pour les soucis scolaires ou personnels.", s: 'Page Partenaires : CPMS' },
+    { mots: ['daspa', 'francais', 'arrive', 'primo'], r: "Le DASPA accueille les élèves arrivés récemment en Belgique : cours intensifs de français, en petits groupes de 15 élèves au maximum, puis intégration progressive dans les options.", s: 'Page DASPA et affiche DASPA' }
+  ];
+  const SUGGESTIONS = ['Comment justifier une absence ?', 'Le GSM est-il permis ?', 'Y a-t-il cours le mercredi après-midi ?', "Qu'est-ce qu'on mange lundi ?", 'Quelle tenue pour le sport ?'];
+
+  const PAGES = [
+    ['Absences et retards', 'Justifier une absence, retards, justificatifs', '#absences'],
+    ['Horaires et entrées', 'Journée de cours, portes, temps de midi', '#horaires'],
+    ['Restaurant', 'Menu de la semaine, allergènes', '#restaurant'],
+    ['Infos pratiques de A à Z', 'Tous les mots-clés', '#infos'],
+    ['Mécanique automobile', 'Formation technique, 3e à 6e', '#mecanique'],
+    ['Agenda et actualités', 'Dates à retenir', '#agenda'],
+    ['Les Clémentines', "De la classe d'accueil à la 2e primaire", '#clementines'],
+    ['Petit Rive Gauche', 'De la 3e à la 6e primaire', '#petit-rive-gauche'],
+    ['Rive Gauche', 'Secondaire', '#rive-gauche'],
+    ['CEFA Laeken', 'Alternance école-entreprise', '#cefa'],
+    ['Sciences', 'Général, 3e à 6e', 'demo:Fiche formation incluse dans le site final.'],
+    ['Sciences économiques', 'Général, 3e à 6e', 'demo:Fiche formation incluse dans le site final.'],
+    ['Électromécanique', 'Technique, 3e', 'demo:Fiche formation incluse dans le site final.'],
+    ['Électricien automaticien', 'Technique, 4e à 6e', 'demo:Fiche formation incluse dans le site final.'],
+    ['Installateur électricien', 'Professionnel, 4e à 6e', 'demo:Fiche formation incluse dans le site final.'],
+    ['Monteur en chauffage et sanitaire', 'Professionnel, 4e à 6e', 'demo:Fiche formation incluse dans le site final.'],
+    ['Soudeur', 'Professionnel, 4e à 6e', 'demo:Fiche formation incluse dans le site final.'],
+    ['DASPA', 'Élèves arrivés récemment en Belgique', 'q:Qu’est-ce que le DASPA ?'],
+    ['Coiffeur, coiffeuse', 'CEFA, alternance', '#cefa'],
+    ['Vendeur, vendeuse', 'CEFA, alternance', '#cefa'],
+    ['Assistant de maintenance PC réseaux', 'CEFA, nouvelle option 2026-2027', '#cefa'],
+    ['Visite 3D', "L'école et le quartier en 3D", '3d/index.html'],
+    ['Espace école', 'Mettre le site à jour', '#espace-ecole']
+  ];
+
+  /* ---------- Traductions de démonstration ---------- */
+  const LANGUES = [
+    { code: 'fr', nom: 'Français' }, { code: 'nl', nom: 'Nederlands' }, { code: 'en', nom: 'English' }, { code: 'ar', nom: 'العربية', rtl: true }, { code: 'tr', nom: 'Türkçe' }
+  ];
+  const T = {
+    en: { visite3d: 'School and neighbourhood in 3D', 'portail-titre': 'A whole school journey, on the same <span class="bande">bank</span>', 'portail-sous': 'Four schools in Laeken, from nursery class to the end of secondary school. Choose yours.', etape1: 'Step 1', etape2: 'Step 2', etape3: 'Step 3', alternance: 'Or work-study', 'niv-clem': 'From nursery class to 2nd year primary', 'niv-prg': 'From 3rd to 6th year primary', 'niv-rg': 'Secondary: general, technical, vocational, DASPA', 'niv-cefa': 'Work-study: 2 days at school, 3 at a company', entrer: 'Enter', infos: 'Practical information A to Z', question: 'Ask a question', agenda: 'Calendar', 'vous-etes': 'You are…', 'p-futur': 'Future student', 'p-parent': 'Parent', 'p-eleve': 'ARRG student', 'p-perso': 'Staff' },
+    nl: { visite3d: 'School en wijk in 3D', 'portail-titre': 'Een hele schoolloopbaan, op dezelfde <span class="bande">oever</span>', 'portail-sous': 'Vier scholen in Laken, van de instapklas tot het einde van het secundair. Kies de uwe.', etape1: 'Stap 1', etape2: 'Stap 2', etape3: 'Stap 3', alternance: 'Of alternerend', 'niv-clem': 'Van de instapklas tot het 2de leerjaar', 'niv-prg': 'Van het 3de tot het 6de leerjaar', 'niv-rg': 'Secundair: algemeen, technisch, beroeps, DASPA', 'niv-cefa': 'Alternerend: 2 dagen school, 3 dagen bedrijf', entrer: 'Binnen', infos: 'Praktische info van A tot Z', question: 'Een vraag stellen', agenda: 'Agenda', 'vous-etes': 'U bent…', 'p-futur': 'Toekomstige leerling', 'p-parent': 'Ouder', 'p-eleve': 'Leerling ARRG', 'p-perso': 'Personeel' },
+    ar: { visite3d: 'المدرسة والحي بالأبعاد الثلاثة', 'portail-titre': 'مسيرة دراسية كاملة، على <span class="bande">الضفة نفسها</span>', 'portail-sous': 'أربع مدارس في لاكن، من صف الاستقبال حتى نهاية الثانوي. اختاروا مدرستكم.', etape1: 'المرحلة 1', etape2: 'المرحلة 2', etape3: 'المرحلة 3', alternance: 'أو بالتناوب', 'niv-clem': 'من صف الاستقبال إلى السنة الثانية ابتدائي', 'niv-prg': 'من السنة الثالثة إلى السادسة ابتدائي', 'niv-rg': 'الثانوي: عام، تقني، مهني، DASPA', 'niv-cefa': 'بالتناوب: يومان في المدرسة و3 أيام في الشركة', entrer: 'دخول', infos: 'معلومات عملية من الألف إلى الياء', question: 'اطرحوا سؤالاً', agenda: 'المفكرة', 'vous-etes': 'أنتم…', 'p-futur': 'تلميذ مستقبلي', 'p-parent': 'وليّ أمر', 'p-eleve': 'تلميذ في ARRG', 'p-perso': 'الطاقم' },
+    tr: { visite3d: 'Okul ve mahalle 3D', 'portail-titre': 'Bütün bir okul yolculuğu, aynı <span class="bande">kıyıda</span>', 'portail-sous': "Laeken'de dört okul: anasınıfından ortaöğretimin sonuna kadar. Okulunuzu seçin.", etape1: 'Adım 1', etape2: 'Adım 2', etape3: 'Adım 3', alternance: 'Ya da çıraklık', 'niv-clem': 'Anasınıfından ilkokul 2. sınıfa', 'niv-prg': 'İlkokul 3. sınıftan 6. sınıfa', 'niv-rg': 'Ortaöğretim: genel, teknik, mesleki, DASPA', 'niv-cefa': 'Çıraklık: 2 gün okulda, 3 gün iş yerinde', entrer: 'Gir', infos: "A'dan Z'ye pratik bilgiler", question: 'Soru sorun', agenda: 'Takvim', 'vous-etes': 'Siz…', 'p-futur': 'Gelecekteki öğrenci', 'p-parent': 'Veli', 'p-eleve': 'ARRG öğrencisi', 'p-perso': 'Personel' }
+  };
+  const ORIGINAUX = {};
+  $$('[data-t]').forEach((el) => { ORIGINAUX[el.dataset.t] = el.innerHTML; });
+
+  /* ---------- État ---------- */
+  const etat = {
+    profil: 'parent', cas: 'jour', jour: 'lun', vueAgenda: 'agenda', langue: 'fr', ecoleCourante: 'reseau',
+    urgent: { actif: true, texte: 'Pas de cours le lundi 30 novembre et le mardi 1er décembre : formation du personnel.' },
+    ajouts: [], connecte: false, chatPret: false
+  };
+
+  /* ---------- Outils d'interface ---------- */
+  const couches = $('#couches');
+  let minuteurToast = null;
+  function toast(msg) {
+    $$('.toast').forEach((t) => t.remove());
+    const d = document.createElement('div');
+    d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg;
+    document.body.appendChild(d);
+    clearTimeout(minuteurToast);
+    minuteurToast = setTimeout(() => d.remove(), 3200);
+  }
+  function fermerCouches() { couches.innerHTML = ''; document.body.style.overflow = ''; }
+  function ouvrirCouche(html, focusSel) {
+    couches.innerHTML = html;
+    document.body.style.overflow = 'hidden';
+    const v = $('.voile', couches); if (v) v.addEventListener('click', fermerCouches);
+    $$('[data-fermer]', couches).forEach((b) => b.addEventListener('click', fermerCouches));
+    const f = focusSel ? $(focusSel, couches) : $('button, a, input', couches);
+    if (f) setTimeout(() => f.focus(), 30);
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && couches.innerHTML) fermerCouches(); });
+
+  // Liens de démonstration : "demo:message", "q:question" ou "#vue"
+  function actionLien(cible) {
+    if (cible.startsWith('demo:')) { toast(cible.slice(5)); return; }
+    if (cible.startsWith('3d/')) { location.href = cible; return; }
+    if (cible.startsWith('q:')) { aller('assistant'); setTimeout(() => poser(cible.slice(2)), 350); return; }
+    if (cible === '#infos-contacts') { aller('infos'); setTimeout(() => { const c = $$('[data-vue="infos"] .titre-m').pop(); if (c) c.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth' }); }, 120); return; }
+    location.hash = cible;
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-cible]');
+    if (a) { e.preventDefault(); fermerCouches(); actionLien(a.dataset.cible); return; }
+    const d = e.target.closest('[data-demo]');
+    if (d) { e.preventDefault(); toast(d.dataset.demo); }
+  });
+  const lienCible = (cible, cls, inner) => {
+    const href = cible.startsWith('#') || cible.startsWith('3d/') ? cible : '#';
+    return `<a class="${cls}" href="${href}" data-cible="${echap(cible)}">${inner}</a>`;
+  };
+
+  /* ---------- Bandeau urgent ---------- */
+  function majUrgent(flash) {
+    const b = $('#urgent');
+    b.hidden = !etat.urgent.actif;
+    $('#urgent-texte').textContent = etat.urgent.texte;
+    if (flash && !reduit) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
+  }
+
+  /* ---------- Routage ---------- */
+  const ROUTES = {
+    portail: { vue: 'portail', ecole: 'reseau' },
+    'rive-gauche': { vue: 'ecole', ecole: 'rg' },
+    clementines: { vue: 'ecole', ecole: 'clem' },
+    'petit-rive-gauche': { vue: 'ecole', ecole: 'prg' },
+    cefa: { vue: 'ecole', ecole: 'cefa' },
+    absences: { vue: 'absences', ecole: 'rg' },
+    horaires: { vue: 'horaires', ecole: 'rg' },
+    restaurant: { vue: 'restaurant', ecole: 'rg' },
+    infos: { vue: 'infos', ecole: 'rg' },
+    mecanique: { vue: 'mecanique', ecole: 'rg' },
+    agenda: { vue: 'agenda', ecole: 'rg' },
+    assistant: { vue: 'assistant', ecole: 'rg' },
+    'espace-ecole': { vue: 'espace-ecole', ecole: 'reseau' }
+  };
+  function aller(nom) { if (location.hash.slice(1) === nom) router(); else location.hash = nom; }
+
+  function router() {
+    fermerCouches();
+    const nom = ROUTES[location.hash.slice(1)] ? location.hash.slice(1) : 'portail';
+    const r = ROUTES[nom];
+    etat.ecoleCourante = r.ecole;
+    document.body.dataset.ecole = r.ecole === 'reseau' ? 'rg' : r.ecole;
+    document.body.classList.toggle('reseau', r.ecole === 'reseau');
+    const e = ECOLES[r.ecole];
+    $('#marque-nom').textContent = e.nom;
+    $('#marque-sous').textContent = e.sous;
+    $('#marque-logo').src = e.logo;
+    $('#marque').setAttribute('href', r.ecole === 'reseau' || nom === 'rive-gauche' || nom === 'clementines' || nom === 'petit-rive-gauche' || nom === 'cefa' ? '#portail' : '#rive-gauche');
+
+    $$('.vue').forEach((v) => {
+      const actif = v.dataset.vue === r.vue;
+      v.hidden = !actif;
+      v.classList.remove('entre');
+      if (actif && !reduit) { void v.offsetWidth; v.classList.add('entre'); }
+    });
+    if (r.vue === 'ecole') rendreEcole(r.ecole);
+    if (r.vue === 'absences') rendreCas();
+    if (r.vue === 'restaurant') rendreMenu();
+    if (r.vue === 'infos') rendreAZ();
+    if (r.vue === 'agenda') rendreAgenda();
+    if (r.vue === 'assistant') rendreAssistant();
+    fermerAide(false);
+    $('#b-aide').hidden = r.vue === 'assistant';
+    if (r.vue === 'espace-ecole') rendreAdmin();
+    if (r.vue === 'portail') rejouerRiviere();
+    window.scrollTo(0, 0);
+    const h1 = $(`[data-vue="${r.vue}"] h1`);
+    if (h1 && document.activeElement && document.activeElement !== document.body) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
+  }
+  window.addEventListener('hashchange', router);
+
+  function rejouerRiviere() {
+    if (reduit) return;
+    lancerParcours(1100);
+    $$('[data-vue="portail"] .trace, [data-vue="portail"] .station').forEach((el) => {
+      el.style.animation = 'none'; void el.getBoundingClientRect(); el.style.animation = '';
+    });
+  }
+
+
+  /* ---------- Parcours : l'enfant qui grandit ---------- */
+  let idParcours = 0;
+  function animerParcours(chemin, conteneur, perso, seuils, xDebut, xFin, duree) {
+    const total = chemin.getTotalLength();
+    const echant = [];
+    for (let i = 0; i <= 240; i++) { const l = total * i / 240; echant.push([l, chemin.getPointAtLength(l).x]); }
+    const lPour = (x) => { const e = echant.find(([, px]) => px >= x); return e ? e[0] : total; };
+    const l0 = lPour(xDebut), l1 = lPour(xFin);
+    const figs = $$('.fig', perso);
+    let etape = -1;
+    const id = ++idParcours;
+    const debut = performance.now();
+    perso.classList.add('actif');
+    const pas = (t) => {
+      if (id !== idParcours) return;
+      const p = Math.min(1, (t - debut) / duree);
+      const e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      const pt = chemin.getPointAtLength(l0 + (l1 - l0) * e);
+      const m = chemin.getScreenCTM();
+      const r = conteneur.getBoundingClientRect();
+      const x = m.a * pt.x + m.c * pt.y + m.e - r.left;
+      const y = m.b * pt.x + m.d * pt.y + m.f - r.top;
+      const n = seuils.filter((s) => pt.x >= s).length;
+      if (n !== etape) { etape = n; figs.forEach((f, i) => f.classList.toggle('on', i === n)); }
+      const rebond = p < 1 ? Math.abs(Math.sin(p * Math.PI * 18)) * 3 : 0;
+      perso.style.transform = `translate(${x - perso.offsetWidth / 2}px, ${y - perso.offsetHeight + 4 - rebond}px)`;
+      if (p < 1) requestAnimationFrame(pas);
+    };
+    requestAnimationFrame(pas);
+  }
+  function lancerParcours(delai) {
+    if (reduit) return;
+    const mobile = window.matchMedia('(max-width: 860px)').matches;
+    const vue = $('[data-vue="portail"]');
+    if (vue.hidden) return;
+    idParcours++;
+    $$('.perso', vue).forEach((p) => p.classList.remove('actif'));
+    setTimeout(() => {
+      if (mobile) {
+        const c = $('.parcours-mobile', vue);
+        animerParcours($('#chemin-m'), c, $('.perso', c), [40, 130, 220, 305], 6, 336, 6400);
+      } else {
+        const c = $('.rive', vue);
+        animerParcours($('#chemin-h'), c, $(':scope > .perso', c), [150, 450, 750, 1050], 20, 1185, 7000);
+      }
+    }, delai);
+  }
+  $('#b-parcours').addEventListener('click', () => lancerParcours(0));
+
+  /* ---------- École ---------- */
+  function rendreEcole(id) {
+    const e = ECOLES[id];
+    $('#ecole-niveau').textContent = e.nom + ' · ' + e.niveau;
+    $('#t-ecole').innerHTML = e.titre;
+    $('#ecole-accroche').textContent = e.accroche;
+    $('#ecole-photo').src = e.photo;
+    $('#ecole-photo').alt = e.alt;
+    $('#bloc-profils').hidden = !e.profils;
+    if (e.profils) rendreProfils();
+    $('#bloc-ecole-infos').innerHTML = id === 'rg' ? blocSecondaire() : id === 'clem' ? blocClementines() : id === 'prg' ? blocPRG() : blocCEFA();
+    rendreMenuJourMini();
+    const fq = $('#form-question-accueil');
+    if (fq) fq.addEventListener('submit', (ev) => { ev.preventDefault(); const q = $('#q-accueil').value.trim() || 'Comment justifier une absence ?'; aller('assistant'); setTimeout(() => poser(q), 350); });
+  }
+
+  const BORDS = { futur: 'var(--jaune)', parent: 'var(--teal)', eleve: 'var(--bleu)', perso: 'var(--corail)' };
+  function rendreProfils() {
+    $('#profils-grille').innerHTML = PROFILS.map((p) => `<div class="carte-profil${p.id === 'perso' ? ' sombre' : ''}" style="--bord: ${BORDS[p.id]}"><b>${echap(tr(p.t, p.label))}</b>${p.liens.slice(0, 4).map(([t, , c]) => lienCible(c, '', echap(t))).join('')}</div>`).join('');
+    const o = $('#onglets-profil');
+    o.innerHTML = PROFILS.map((p) => `<button class="onglet" type="button" role="tab" aria-selected="${p.id === etat.profil}" data-profil="${p.id}">${echap(tr(p.t, p.label))}</button>`).join('');
+    $$('[data-profil]', o).forEach((b) => b.addEventListener('click', () => { etat.profil = b.dataset.profil; rendreProfils(); }));
+    const p = PROFILS.find((x) => x.id === etat.profil);
+    const l = $('#liens-profil');
+    l.innerHTML = p.liens.map(([t, d, c]) => lienCible(c, 'lien-ligne', `<span class="t"><b>${echap(t)}</b><small>${echap(d)}</small></span><svg class="fleche" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`)).join('');
+    l.classList.remove('fondu'); void l.offsetWidth; if (!reduit) l.classList.add('fondu');
+  }
+
+  function friseEvenements(liste) {
+    return `<div class="frise">${liste.map((e) => `<div class="frise-pt${e.avis ? ' avis' : ''}"><span class="quand">${echap(e.quand)}</span><b>${echap(e.titre)}</b>${e.detail ? `<span class="muet">${echap(e.detail)}</span>` : ''}${e.prog ? `<span class="meta">${echap(e.prog)}</span>` : ''}</div>`).join('')}</div>`;
+  }
+
+  function evenementsVisibles(ecole) {
+    return EVENEMENTS.concat(etat.ajouts.filter((a) => a.ecole === ecole || a.ecole === 'tout'))
+      .sort((a, b) => a.iso.localeCompare(b.iso));
+  }
+
+  function blocSecondaire() {
+    const prochains = evenementsVisibles('rg').filter((e) => e.iso >= '2026-11-23').slice(0, 4);
+    return `
+      <div class="admin-grille">
+        <div class="carte" style="padding: 22px; display: flex; flex-direction: column; gap: 16px">
+          <div class="entre-titre"><h2 class="titre-m">Les prochains jours</h2><a href="#agenda">Agenda complet</a></div>
+          ${friseEvenements(prochains)}
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <a class="carte-menu" href="#restaurant" id="mini-menu"></a>
+          <form class="bloc-question" id="form-question-accueil">
+            <label for="q-accueil">Une question ? Posez-la dans votre langue.</label>
+            <span class="champ-question"><input id="q-accueil" type="text" autocomplete="off" placeholder="Ex. : comment justifier une absence ?"><button type="submit" aria-label="Envoyer la question"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></span>
+            <small>Réponses tirées des informations publiées par l'école.</small>
+          </form>
+        </div>
+      </div>
+      <div class="section">
+        <h2 class="titre-m">Trouver sa voie</h2>
+        <div class="grille">
+          <a class="carte-voie" href="#" data-demo="Fiche incluse dans le site final." style="--cf: #8A6400"><span class="sourcil">1re et 2e</span><b>1er degré</b><span class="muet">Commun ou différencié. Tronc commun dès 2026-2027.</span></a>
+          <a class="carte-voie" href="#" data-demo="Fiche incluse dans le site final." style="--cf: var(--bleu-fonce)"><span class="sourcil">De la 3e à la 6e</span><b>Général</b><span class="muet">Sciences ou sciences économiques, vers le supérieur.</span></a>
+          <a class="carte-voie forte" href="#mecanique" style="--cf: var(--teal-fonce)"><span class="sourcil">De la 3e à la 6e</span><b>Technique</b><span class="muet">Mécanique automobile, électromécanique, automatisation.</span></a>
+          <a class="carte-voie" href="#" data-demo="Fiche incluse dans le site final." style="--cf: var(--corail-fonce)"><span class="sourcil">De la 3e à la 6e</span><b>Professionnel</b><span class="muet">Électricité, soudure, chauffage et sanitaire.</span></a>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          ${lienCible('q:Qu’est-ce que le DASPA ?', 'btn', 'DASPA : apprendre le français en petit groupe')}
+          <a class="btn" href="#cefa">CEFA : 2 jours à l'école, 3 en entreprise</a>
+        </div>
+      </div>
+      <div class="section">
+        <div class="entre-titre"><h2 class="titre-m">La vie de l'école</h2><a href="#agenda">Toutes les actualités</a></div>
+        <div class="grille">${ACTUS.map((a) => `<a class="carte actu" href="#agenda"><img src="${a.img}" alt=""><span class="corps"><span class="meta">${echap(a.type)} · ${echap(a.date)}</span><b class="titre-s">${echap(a.titre)}</b></span></a>`).join('')}</div>
+      </div>`;
+  }
+  function rendreMenuJourMini() {
+    const m = $('#mini-menu'); if (!m) return;
+    m.innerHTML = `<span class="quand">Au menu ce lundi 23 novembre</span><b>Potage, pâtes gratinées à la crème, dessert</b><span class="suite">Toute la semaine</span>`;
+  }
+  function blocContact(tel, mail, adresse, direction) {
+    return `<div class="carte" style="padding: 22px; display: flex; flex-direction: column; gap: 6px"><h2 class="titre-m">Contact</h2><span>${echap(adresse)}</span><b>${echap(tel)}</b><span>${echap(mail)}</span>${direction ? `<span class="muet">${echap(direction)}</span>` : ''}</div>`;
+  }
+  function blocClementines() {
+    return `<div class="admin-grille">
+      <div class="carte" style="padding: 22px; display: flex; flex-direction: column; gap: 10px"><h2 class="titre-m">Horaire des cours</h2>
+        <div style="display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--ligne); padding: 8px 0"><span>Lundi, mardi, jeudi</span><b>8 h 20 – 15 h 10</b></div>
+        <div style="display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--ligne); padding: 8px 0"><span>Mercredi</span><b>8 h 20 – 12 h 10</b></div>
+        <div style="display: flex; justify-content: space-between; gap: 10px; padding: 8px 0"><span>Vendredi</span><b>8 h 20 – 14 h 20</b></div>
+        <p class="muet petit">L'école est accessible dès 8 h 00.</p></div>
+      <div class="carte" style="padding: 22px; display: flex; flex-direction: column; gap: 10px"><h2 class="titre-m">Collations</h2><p>Potage offert le lundi, mardi, jeudi et vendredi. Fruit ou légume offert le mercredi. Comme boisson : de l'eau.</p></div>
+      <div class="carte" style="padding: 22px; display: flex; flex-direction: column; gap: 10px"><h2 class="titre-m">Inscrire son enfant</h2><p>Au secrétariat, bâtiment F, 1er étage : de 9 h à 12 h du lundi au vendredi, et de 13 h 30 à 15 h (sauf le mercredi). Rendez-vous au 02 422 04 78.</p><p class="muet petit">À apporter : cartes d'identité ou passeports des parents et de l'enfant.</p></div>
+      ${blocContact('02 422 04 78', 'direction_efa@arrg.be', 'Rue Princesse Clémentine 46', 'Direction : Mme Pascale Moulin')}
+    </div>`;
+  }
+  function blocPRG() {
+    return `<div class="admin-grille">
+      <div class="carte" style="padding: 22px; display: flex; flex-direction: column; gap: 10px"><h2 class="titre-m">Pour apprendre</h2><p>Tablettes, tableaux interactifs, bibliothèque et salle informatique.</p></div>
+      <div class="carte" style="padding: 22px; display: flex; flex-direction: column; gap: 10px"><h2 class="titre-m">Après la 6e</h2><p>Le passage vers la 1re secondaire est préparé avec soin. La suite du parcours se fait juste à côté, à Rive Gauche.</p><a class="btn" href="#rive-gauche" style="align-self: flex-start">Découvrir le secondaire</a></div>
+      ${blocContact('02 422 04 78', 'direction_epa@arrg.be', 'Rue Marie-Christine 83', 'Direction : M. Marc Bonfitto')}
+    </div>`;
+  }
+  function blocCEFA() {
+    return `<div class="admin-grille">
+      <div class="carte" style="padding: 22px; display: flex; flex-direction: column; gap: 12px"><h2 class="titre-m">Les métiers</h2>
+        <div class="suggestions">${['Coiffeur, coiffeuse', 'Vendeur, vendeuse', 'Assistant de maintenance PC réseaux', 'Gestionnaire de très petites entreprises', 'Auxiliaire de magasin', 'Soins du corps'].map((m) => `<span class="puce">${echap(m)}</span>`).join('')}</div>
+        <p class="petit" style="font-weight: 500; color: var(--cefa-rouge)">Nouveau en 2026-2027 : assistant de maintenance PC réseaux.</p></div>
+      <div class="carte" style="padding: 22px; display: flex; flex-direction: column; gap: 12px"><h2 class="titre-m">Pour qui ?</h2>
+        <div class="frise">
+          <div class="frise-pt"><span class="quand">Dès 15 ans</span><b>Après 2 années de secondaire</b></div>
+          <div class="frise-pt"><span class="quand">De 18 à 21 ans</span><b>Avec un contrat d'entreprise</b></div>
+        </div>
+        <p class="muet">Inscriptions toute l'année, idéalement d'avril à août.</p></div>
+      <div class="carte" style="padding: 22px; display: flex; flex-direction: column; gap: 12px"><h2 class="titre-m">S'inscrire en 3 étapes</h2>
+        <div class="frise numerotee">
+          <div class="frise-pt"><span class="num-pt">1</span><b>Rendez-vous avec l'équipe</b></div>
+          <div class="frise-pt"><span class="num-pt">2</span><b>Validation du projet</b></div>
+          <div class="frise-pt"><span class="num-pt">3</span><b>Aide pour trouver une entreprise</b></div>
+        </div></div>
+      ${blocContact('02 422 04 72', 'infocefa@arrg.be', 'Rue Marie-Christine 83', 'Coordination : M. Zerzouri')}
+    </div>`;
+  }
+
+  /* ---------- Absences ---------- */
+  function rendreCas() {
+    const o = $('#onglets-cas');
+    o.innerHTML = CAS.map((c) => `<button class="onglet" type="button" role="tab" aria-selected="${c.id === etat.cas}" data-cas="${c.id}">${echap(c.label)}</button>`).join('');
+    $$('[data-cas]', o).forEach((b) => b.addEventListener('click', () => { etat.cas = b.dataset.cas; rendreCas(); }));
+    const c = CAS.find((x) => x.id === etat.cas);
+    $('#cas-titre').textContent = c.titre;
+    const f = $('#cas-etapes');
+    f.innerHTML = c.etapes.map(([t, d], i) => `<div class="frise-pt"><span class="num-pt"${i === 2 && c.id === 'retard' ? ' style="background: var(--rouge)"' : ''}>${i === 2 && c.id === 'retard' ? '!' : i + 1}</span><b class="titre-s">${echap(t)}</b><span class="muet">${echap(d)}</span></div>`).join('');
+    f.classList.remove('fondu'); void f.offsetWidth; if (!reduit) f.classList.add('fondu');
+  }
+
+  /* ---------- Restaurant ---------- */
+  function rendreMenu() {
+    const j = $('#jours');
+    j.innerHTML = MENU.map((m) => `<button class="jour" type="button" role="tab" aria-selected="${m.id === etat.jour}" data-jour="${m.id}"><span>${m.court}</span><b>${m.num}</b></button>`).join('');
+    $$('[data-jour]', j).forEach((b) => b.addEventListener('click', () => { etat.jour = b.dataset.jour; rendreMenu(); }));
+    const m = MENU.find((x) => x.id === etat.jour);
+    const c = $('#menu-jour');
+    c.innerHTML = `<span class="meta">${m.long}</span>
+      ${m.note ? `<span style="padding: 10px 14px; border-radius: 12px; background: var(--panneau); color: var(--rouge); font-weight: 500">${m.note}</span>` : ''}
+      <div><span class="libelle">Potage</span><p>Potage du jour</p></div>
+      <div><span class="libelle">Plat</span><p class="titre-l" style="font-size: 38px">${echap(m.plat)}</p></div>
+      <div style="display: flex; flex-direction: column; gap: 8px"><span class="libelle">Allergènes</span><div style="display: flex; flex-wrap: wrap; gap: 6px">${m.all.map((a) => `<span class="allergene">${a}</span>`).join('')}</div></div>
+      <div><span class="libelle">Dessert</span><p>Dessert</p></div>`;
+    c.classList.remove('fondu'); void c.offsetWidth; if (!reduit) c.classList.add('fondu');
+  }
+
+  /* ---------- Infos A-Z ---------- */
+  function rendreAZ() {
+    $('#az').innerHTML = `<div class="grille">${AZ.map(([l, items]) => `<div class="carte" style="padding: 18px; display: flex; gap: 16px; align-items: flex-start">
+      <span style="width: 48px; height: 48px; border-radius: 50%; background: var(--panneau); color: var(--encre); display: flex; align-items: center; justify-content: center; font-family: var(--f-titre); font-weight: 600; font-size: 24px; flex-shrink: 0">${l}</span>
+      <span style="display: flex; flex-direction: column; gap: 4px; padding-top: 4px">${items.map(([t, c]) => lienCible(c, '', echap(t))).join('')}</span></div>`).join('')}</div>`;
+  }
+
+  /* ---------- Agenda ---------- */
+  function rendreAgenda() {
+    const o = $('#onglets-agenda');
+    o.innerHTML = [['agenda', 'Agenda'], ['actus', 'Actualités']].map(([id, l]) => `<button class="onglet" type="button" role="tab" aria-selected="${id === etat.vueAgenda}" data-va="${id}">${l}</button>`).join('');
+    $$('[data-va]', o).forEach((b) => b.addEventListener('click', () => { etat.vueAgenda = b.dataset.va; rendreAgenda(); }));
+    const c = $('#agenda-corps');
+    if (etat.vueAgenda === 'agenda') {
+      const liste = evenementsVisibles('rg');
+      c.innerHTML = `<h2 class="titre-m">Les dates à retenir</h2><div class="frise">${liste.map((e) => `<div class="frise-pt${e.avis ? ' avis' : ''} carte" style="padding: 16px 18px"><span class="quand">${echap(e.quand)}</span><b class="titre-s">${echap(e.titre)}</b>${e.detail ? `<span class="muet">${echap(e.detail)}</span>` : ''}${e.prog ? `<span class="meta">${echap(e.prog)}</span>` : ''}<button class="lien-bouton" type="button" data-demo="Le fichier de calendrier (.ics) s’ajoute à l’agenda du téléphone dans le site final." style="color: var(--acc); align-self: flex-start; margin-top: 4px; font-weight: 600">+ Ajouter à mon agenda</button></div>`).join('')}</div>`;
+    } else {
+      const ajouts = etat.ajouts.filter((a) => a.ecole === 'rg' || a.ecole === 'tout');
+      c.innerHTML = `<div class="grille">${ajouts.map((a) => `<div class="carte actu"><span class="corps"><span class="meta">Nouveau · ${echap(a.quand)}</span><b class="titre-s">${echap(a.titre)}</b>${a.detail ? `<span class="muet">${echap(a.detail)}</span>` : ''}${a.prog ? `<span class="meta">${echap(a.prog)}</span>` : ''}</span></div>`).join('')}${ACTUS.map((a) => `<a class="carte actu" href="#" data-demo="L’article complet s’ouvre ici dans le site final."><img src="${a.img}" alt=""><span class="corps"><span class="meta">${echap(a.type)} · ${echap(a.date)}</span><b class="titre-s">${echap(a.titre)}</b></span></a>`).join('')}</div>
+        <div class="carte liste-liens">${ACTUS_LISTE.map(([t, n]) => `<a class="lien-ligne" href="#" data-demo="L’article complet s’ouvre ici dans le site final."><span class="t"><small>${echap(t)}</small><b>${echap(n)}</b></span></a>`).join('')}</div>`;
+    }
+    c.classList.remove('fondu'); void c.offsetWidth; if (!reduit) c.classList.add('fondu');
+  }
+
+  /* ---------- Assistant ---------- */
+  function rendreAssistant() {
+    $('#suggestions').innerHTML = SUGGESTIONS.map((q) => `<button class="suggestion" type="button" data-q="${echap(q)}">${echap(q)}</button>`).join('');
+    $$('[data-q]', $('#suggestions')).forEach((b) => b.addEventListener('click', () => poser(b.dataset.q)));
+    if (!etat.chatPret) {
+      $('#chat').innerHTML = `<div class="bulle ecole">Posez votre question sur la vie à l'école : absences, horaires, repas, inscriptions.</div>`;
+      etat.chatPret = true;
+    }
+  }
+  function trouver(q) {
+    const n = sansAccent(q);
+    let meilleur = null, score = 0;
+    FAQ.forEach((f) => { const s = f.mots.filter((m) => n.includes(m)).length; if (s > score) { score = s; meilleur = f; } });
+    return meilleur;
+  }
+  function poser(q, dans) {
+    q = String(q || '').trim(); if (!q) return;
+    const chat = dans || $('#chat');
+    const defiler = () => { if (dans) dans.scrollTop = dans.scrollHeight; else att.scrollIntoView({ block: 'nearest', behavior: reduit ? 'auto' : 'smooth' }); };
+    chat.insertAdjacentHTML('beforeend', `<div class="bulle moi entre">${echap(q)}</div>`);
+    const att = document.createElement('div');
+    att.className = 'bulle ecole entre'; att.innerHTML = '<span class="points" aria-label="L’assistant écrit"><i></i><i></i><i></i></span>';
+    chat.appendChild(att);
+    defiler();
+    const f = trouver(q);
+    setTimeout(() => {
+      att.innerHTML = f
+        ? `${echap(f.r)}<span class="source">Source : ${echap(f.s)}</span>${f.lien ? `<a href="${f.lien[1]}" style="display: inline-block; margin-top: 8px; font-weight: 600">${echap(f.lien[0])}</a>` : ''}`
+        : `Je n'ai pas trouvé de réponse sûre dans les informations de l'école. Le secrétariat peut vous aider : 02 427 97 67, info@arrg.be.<span class="source">L'assistant ne répond qu'avec ce que l'école a publié.</span>`;
+      defiler();
+    }, reduit ? 0 : 750);
+  }
+  $('#form-chat').addEventListener('submit', (e) => { e.preventDefault(); const i = $('#q-chat'); poser(i.value); i.value = ''; });
+
+  /* ---------- Assistant flottant ---------- */
+  const aide = $('#aide-panneau'), boutonAide = $('#b-aide');
+  function ouvrirAide() {
+    aide.hidden = false;
+    boutonAide.setAttribute('aria-expanded', 'true');
+    boutonAide.classList.add('ouvert');
+    setTimeout(() => $('#aide-q').focus(), 60);
+  }
+  function fermerAide(rendreFocus) {
+    if (aide.hidden) return;
+    aide.hidden = true;
+    boutonAide.setAttribute('aria-expanded', 'false');
+    boutonAide.classList.remove('ouvert');
+    if (rendreFocus) boutonAide.focus();
+  }
+  $('#aide-suggestions').innerHTML = SUGGESTIONS.slice(0, 3).map((q) => `<button class="suggestion" type="button" data-aq="${echap(q)}">${echap(q)}</button>`).join('');
+  $$('[data-aq]').forEach((b) => b.addEventListener('click', () => { b.parentElement.remove(); poser(b.dataset.aq, $('#aide-chat')); }));
+  boutonAide.addEventListener('click', () => (aide.hidden ? ouvrirAide() : fermerAide(true)));
+  $('#aide-fermer').addEventListener('click', () => fermerAide(true));
+  $('#aide-form').addEventListener('submit', (e) => { e.preventDefault(); const i = $('#aide-q'); const s = $('#aide-suggestions'); if (s) s.remove(); poser(i.value, $('#aide-chat')); i.value = ''; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !aide.hidden && !couches.innerHTML) fermerAide(true); });
+
+  /* ---------- Espace école ---------- */
+  function rendreAdmin() {
+    $('#admin-connexion').hidden = etat.connecte;
+    $('#admin-tableau').hidden = !etat.connecte;
+    $('#u-texte').value = etat.urgent.texte;
+    $('#u-actif').checked = etat.urgent.actif;
+  }
+  $('#b-connexion').addEventListener('click', () => { etat.connecte = true; rendreAdmin(); toast('Connectée comme membre du personnel (démonstration).'); $('#a-titre').focus(); });
+  $$('input[name="publi"]').forEach((r) => r.addEventListener('change', () => { $('#l-quand').hidden = !$('#p-prog').checked; }));
+  const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+  function dateLongue(iso) { const d = new Date(iso + 'T12:00:00'); return `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`; }
+  $('#form-actu').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const titre = $('#a-titre').value.trim(), iso = $('#a-date').value;
+    if (!titre || !iso) { toast('Ajoutez un titre et une date.'); return; }
+    const prog = $('#p-prog').checked && $('#a-quand').value;
+    let mention = '';
+    if (prog) { const q = new Date($('#a-quand').value); mention = `Programmée : visible dès le ${q.getDate()} ${MOIS[q.getMonth()]} ${q.getFullYear()} à ${String(q.getHours()).padStart(2, '0')} h ${String(q.getMinutes()).padStart(2, '0')}`; }
+    etat.ajouts.push({ iso, quand: dateLongue(iso), titre, detail: $('#a-texte').value.trim(), avis: false, ecole: $('#a-ecole').value, prog: mention });
+    e.target.reset(); $('#l-quand').hidden = true;
+    toast(prog ? mention + '. Elle apparaît déjà dans l’agenda pour vous.' : 'Publiée. Elle est dans l’agenda et les actualités.');
+  });
+  $('#form-urgent').addEventListener('submit', (e) => {
+    e.preventDefault();
+    etat.urgent.texte = $('#u-texte').value.trim() || etat.urgent.texte;
+    etat.urgent.actif = $('#u-actif').checked;
+    majUrgent(true);
+    toast(etat.urgent.actif ? 'Avis mis à jour sur toutes les pages.' : 'Avis retiré du site.');
+  });
+
+  /* ---------- Recherche ---------- */
+  function ouvrirRecherche() {
+    ouvrirCouche(`<div class="voile"></div><div class="panneau panneau-haut" role="dialog" aria-modal="true" aria-label="Rechercher"><div class="enveloppe" style="max-width: 760px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; gap: 8px; align-items: center"><label for="q-rech" style="position: absolute; left: -9999px">Rechercher</label>
+      <input class="champ" id="q-rech" type="search" autocomplete="off" placeholder="absence, menu, mécanique, inscription…" style="font-size: 18px">
+      <button class="rond" type="button" data-fermer aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div id="res-rech" style="display: flex; flex-direction: column"></div></div></div>`, '#q-rech');
+    const inp = $('#q-rech'), res = $('#res-rech');
+    const maj = () => {
+      const n = sansAccent(inp.value.trim());
+      if (!n) { res.innerHTML = `<p class="muet petit" style="padding: 6px 14px">Suggestions</p>` + PAGES.slice(0, 5).map(([t, d, c]) => lienCible(c, 'resultat', `<b>${echap(t)}</b><small>${echap(d)}</small>`)).join(''); return; }
+      const pages = PAGES.filter(([t, d]) => sansAccent(t + ' ' + d).includes(n));
+      const faq = FAQ.filter((f) => f.mots.some((m) => n.includes(m) || m.includes(n)));
+      let html = pages.map(([t, d, c]) => lienCible(c, 'resultat', `<b>${echap(t)}</b><small>${echap(d)}</small>`)).join('');
+      html += faq.slice(0, 2).map((f) => lienCible('q:' + inp.value.trim(), 'resultat', `<b>Réponse de l'assistant</b><small>${echap(f.r.slice(0, 110))}…</small>`)).join('');
+      res.innerHTML = html || `<p style="padding: 12px 14px">Rien trouvé pour « ${echap(inp.value)} ». ${lienCible('q:' + inp.value.trim(), '', 'Demander à l’assistant')}</p>`;
+    };
+    inp.addEventListener('input', maj); maj();
+  }
+  $('#b-recherche').addEventListener('click', ouvrirRecherche);
+
+  /* ---------- Menu ---------- */
+  $('#b-menu').addEventListener('click', () => {
+    const lignes = [['Choisir une école', '#portail'], ['Rive Gauche · secondaire', '#rive-gauche'], ['Les Clémentines', '#clementines'], ['Petit Rive Gauche', '#petit-rive-gauche'], ['CEFA Laeken', '#cefa'], ['Infos pratiques de A à Z', '#infos'], ['Agenda et actualités', '#agenda'], ['Visite 3D de l\'école et du quartier', '3d/index.html'], ['Poser une question', '#assistant'], ['Espace école', '#espace-ecole']];
+    ouvrirCouche(`<div class="voile"></div><nav class="panneau panneau-cote" aria-label="Menu"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px"><b class="titre-m">Menu</b><button class="rond" type="button" data-fermer aria-label="Fermer le menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      ${lignes.map(([t, h]) => `<a class="menu-lien" href="${h}" data-cible="${h}">${t}<svg class="fleche" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`).join('')}</nav>`);
+  });
+
+  /* ---------- Langue ---------- */
+  function tr(cle, defaut) { return (T[etat.langue] && T[etat.langue][cle]) || defaut; }
+  function appliquerLangue() {
+    const l = LANGUES.find((x) => x.code === etat.langue);
+    document.documentElement.lang = l.code;
+    $$('.portail-tete, .stations, .portail-pied, #onglets-profil').forEach((el) => { el.dir = l.rtl ? 'rtl' : 'ltr'; });
+    $('#langue-code').textContent = l.code.toUpperCase();
+    $$('[data-t]').forEach((el) => { const k = el.dataset.t; el.innerHTML = (T[etat.langue] && T[etat.langue][k]) || ORIGINAUX[k] || el.innerHTML; });
+    $$('[data-t]').forEach((el) => { el.lang = l.code; });
+    if (!$('[data-vue="ecole"]').hidden && ECOLES[etat.ecoleCourante].profils) rendreProfils();
+  }
+  $('#b-langue').addEventListener('click', () => {
+    ouvrirCouche(`<div class="voile"></div><div class="panneau panneau-bas" role="dialog" aria-modal="true" aria-labelledby="t-langue"><div class="interieur">
+      <h2 class="titre-m" id="t-langue">Langue · Language · اللغة</h2>
+      <div class="langues">${LANGUES.map((l) => `<button class="langue" type="button" aria-pressed="${l.code === etat.langue}" data-lang="${l.code}" lang="${l.code}">${l.nom}</button>`).join('')}</div>
+      <p class="petit muet">Maquette : seul le portail est traduit, pour montrer le principe (y compris l'arabe, de droite à gauche). Dans le site, chaque page est traduite puis relue.</p>
+    </div></div>`, '.langue[aria-pressed="true"]');
+    $$('[data-lang]', couches).forEach((b) => b.addEventListener('click', () => { etat.langue = b.dataset.lang; appliquerLangue(); fermerCouches(); toast(b.textContent + ' · ' + (etat.langue === 'fr' ? 'langue du site' : 'démonstration')); }));
+  });
+
+  /* ---------- Cookies ---------- */
+  function ouvrirCookies(details) {
+    ouvrirCouche(`<div class="voile"></div><div class="panneau panneau-bas" role="dialog" aria-modal="true" aria-labelledby="t-cookies"><div class="interieur">
+      <h2 class="titre-m" id="t-cookies">Votre vie privée d'abord</h2>
+      <p>Aucune publicité, aucun suivi. Rien n'est mesuré tant que vous n'avez pas choisi.</p>
+      <div id="ck-details" ${details ? '' : 'hidden'} style="display: flex; flex-direction: column; gap: 8px">
+        <div class="interrupteur" style="cursor: default"><span><b>Nécessaires</b><br><span class="petit muet">Langue choisie, ce choix-ci</span></span><span class="petit" style="font-weight: 600; color: var(--teal-fonce)">Toujours actifs</span></div>
+        <label class="interrupteur" for="ck-stats"><span><b>Statistiques anonymes</b><br><span class="petit muet">Pages vues, pour améliorer le site</span></span><input type="checkbox" id="ck-stats"></label>
+        <label class="interrupteur" for="ck-video"><span><b>Vidéos</b><br><span class="petit muet">Lecteurs Vimeo et YouTube</span></span><input type="checkbox" id="ck-video"></label>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <button class="btn" type="button" id="ck-refuser">Tout refuser</button>
+        <button class="btn btn-plein" type="button" id="ck-accepter">Tout accepter</button>
+      </div>
+      <button class="lien-bouton" type="button" id="ck-choisir" style="color: var(--encre); align-self: center; min-height: 44px">${details ? 'Enregistrer mon choix' : 'Choisir en détail'}</button>
+    </div></div>`, '#ck-refuser');
+    const fin = (msg) => { stock.ecrire('arrg-demo-cookies', '1'); fermerCouches(); toast(msg); };
+    $('#ck-refuser').addEventListener('click', () => fin('Rien ne sera mesuré. Merci de votre visite.'));
+    $('#ck-accepter').addEventListener('click', () => fin('Choix enregistré. Vous pouvez le changer en bas de page.'));
+    $('#ck-choisir').addEventListener('click', () => {
+      const d = $('#ck-details');
+      if (d.hidden) { d.hidden = false; $('#ck-choisir').textContent = 'Enregistrer mon choix'; }
+      else fin('Choix enregistré. Vous pouvez le changer en bas de page.');
+    });
+  }
+  $('#b-cookies-pied').addEventListener('click', () => ouvrirCookies(true));
+  $('#b-rejouer').addEventListener('click', () => {
+    stock.vider('arrg-demo-cookies');
+    Object.assign(etat, { profil: 'parent', cas: 'jour', jour: 'lun', vueAgenda: 'agenda', langue: 'fr', ajouts: [], connecte: false, chatPret: false, urgent: { actif: true, texte: 'Pas de cours le lundi 30 novembre et le mardi 1er décembre : formation du personnel.' } });
+    appliquerLangue(); majUrgent(false);
+    if (location.hash && location.hash !== '#portail') location.hash = 'portail'; else router();
+    setTimeout(() => ouvrirCookies(false), reduit ? 0 : 1600);
+  });
+
+  /* ---------- Démarrage ---------- */
+  majUrgent(false);
+  router();
+  if (!stock.lire('arrg-demo-cookies')) setTimeout(() => ouvrirCookies(false), reduit ? 0 : 1900);
+})();
+</script>
+</body>
+</html>

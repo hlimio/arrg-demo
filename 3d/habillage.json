@@ -1,0 +1,147 @@
+{
+  "_commentaire": "Habillage des volumes UrbIS. Les volumes sont exacts ; les fenêtres suivent un rythme régulier (travee et etage, en mètres) et ne sont pas relevées. fenetre = [largeur, hauteur] en proportion d'une travée et d'un étage. Après modification : build.py glb, puis npm run maquette.",
+  "styles": {
+    "ancien": {
+      "nom": "Bâtiment ancien : enduit crème, châssis bordeaux, ardoise",
+      "mur": "#eee2c0",
+      "chassis": "#6b1e2b",
+      "toit": "#55595f",
+      "travee": 3.2,
+      "etage": 6.0,
+      "fenetre": [
+        0.38,
+        0.5
+      ]
+    },
+    "classes": {
+      "nom": "Ailes de classes : brique jaune, châssis bleus, toit plat",
+      "mur": "#c7b48c",
+      "chassis": "#3d5e8a",
+      "toit": "#9a9c9e",
+      "travee": 3.2,
+      "etage": 3.6,
+      "fenetre": [
+        0.7,
+        0.5
+      ]
+    },
+    "beton": {
+      "nom": "Bloc côté rue : béton clair, bandeaux de fenêtres",
+      "mur": "#cfcbc2",
+      "chassis": "#3a3f45",
+      "toit": "#8d9196",
+      "travee": 2.4,
+      "etage": 3.4,
+      "fenetre": [
+        0.86,
+        0.42
+      ]
+    },
+    "neutre": {
+      "nom": "Habillage neutre, en attente de photos",
+      "mur": "#e4e1d8",
+      "chassis": "#6d7278",
+      "toit": "#9a9da1",
+      "travee": 3.0,
+      "etage": 3.5,
+      "fenetre": [
+        0.5,
+        0.5
+      ]
+    },
+    "pavillon": {
+      "nom": "Bâtiment A côté cour : murs blancs, un niveau à hautes fenêtres, ardoise",
+      "mur": "#f1efe9",
+      "chassis": "#8a94a3",
+      "toit": "#5a5f68",
+      "travee": 3.4,
+      "etage": 5.5,
+      "fenetre": [
+        0.5,
+        0.55
+      ]
+    },
+    "solaire": {
+      "nom": "Bâtiment G (primaire) : panneaux blancs, allèges rouges, toit couvert de panneaux solaires",
+      "mur": "#f1efe9",
+      "chassis": "#b02a3a",
+      "toit": "#27324a",
+      "travee": 2.4,
+      "etage": 3.6,
+      "fenetre": [
+        0.88,
+        0.5
+      ]
+    },
+    "aile_f": {
+      "nom": "Bâtiment F (primaire) : pavillon bas en bardage métallique gris, largement vitré, toit en tôle",
+      "mur": "#8f969c",
+      "chassis": "#2f3842",
+      "toit": "#a3abb2",
+      "travee": 3.0,
+      "etage": 4.2,
+      "fenetre": [
+        0.95,
+        0.62
+      ]
+    }
+  },
+  "batiments": {
+    "152": "classes",
+    "591": "classes",
+    "78": "aile_f",
+    "361": "beton",
+    "343": "neutre",
+    "189": "solaire",
+    "36": "neutre",
+    "11": "neutre",
+    "205": "neutre"
+  },
+  "zones": [
+    {
+      "_commentaire": "Bâtiment A, bloc à rue (n° 152) : bande orientée, en coordonnées glTF (x, z). Une face de mur ou de toit dont le centre tombe dans la bande prend ce style.",
+      "batiment": 152,
+      "style": "ancien",
+      "origine": [
+        0,
+        0
+      ],
+      "axe": [
+        0.59,
+        -0.81
+      ],
+      "le_long": [
+        -13,
+        10.5
+      ],
+      "travers": [
+        -12.5,
+        12.5
+      ]
+    },
+    {
+      "_commentaire": "Bâtiment A, blocs arrière côté cour (murs blancs).",
+      "batiment": 152,
+      "style": "pavillon",
+      "origine": [
+        0,
+        0
+      ],
+      "axe": [
+        0.59,
+        -0.81
+      ],
+      "le_long": [
+        10.5,
+        58
+      ],
+      "travers": [
+        -12.5,
+        12.5
+      ]
+    }
+  ],
+  "lettres": {
+    "_commentaire": "Correspondance avec les lettres du plan de l'école : A = partie ancienne du 152 ; B et C = reste du 152 (361 = bout sud de C) ; D et E = 591 ; F = 78 ; G = 189. A à E : école secondaire. F et G : école primaire (hors périmètre de la visite)."
+  }
+}
