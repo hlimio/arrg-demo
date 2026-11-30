@@ -870,7 +870,7 @@ textarea.champ, select.champ { border-radius: 18px; }
       ['Mot de passe oublié', 'informatique@arrg.be', '#infos']
     ] },
     { id: 'perso', label: 'Personnel', t: 'p-perso', liens: [
-      ['Mur Virtuel', 'Réservations, locaux, retards et absences', 'demo:Ouvre le Mur Virtuel existant de l’école.'],
+      ['Mur Virtuel', 'Réservations, locaux, retards et absences', 'https://connect.arrg.be'],
       ['Office 365', 'Mail et Teams', 'demo:Lien vers Office 365.'],
       ['École en ligne', 'Encodage des points et examens', 'demo:Lien vers École en ligne.'],
       ['Mettre le site à jour', 'Actualités, avis urgent, pages', '#espace-ecole'],
@@ -1032,6 +1032,7 @@ textarea.champ, select.champ { border-radius: 18px; }
     if (d) { e.preventDefault(); toast(d.dataset.demo); }
   });
   const lienCible = (cible, cls, inner) => {
+    if (cible.startsWith('https://')) return `<a class="${cls}" href="${echap(cible)}" target="_blank" rel="noopener">${inner}</a>`;
     const href = cible.startsWith('#') || cible.startsWith('3d/') ? cible : '#';
     return `<a class="${cls}" href="${href}" data-cible="${echap(cible)}">${inner}</a>`;
   };
